@@ -89,6 +89,16 @@ describe('utils/xlsx.js - gerarXlsxSimples', () => {
     });
     assert.deepEqual(lerXlsx(buf)[1], ['x & y', '']);
   });
+
+  test('preserva texto com prefixos de fórmula como célula inline, sem fórmula XLSX', () => {
+    const valores = ['=1+1', '+cmd', '-1+2', '@SUM(A1:A2)', '\t=1+1'];
+    const buf = gerarXlsxSimples({ cabecalho: ['Valor'], linhas: valores.map(valor => [valor]) });
+    const xml = buf.toString('latin1');
+
+    assert.equal((xml.match(/t="inlineStr"/g) || []).length, valores.length + 1);
+    assert.equal(/<f(?:\s|>)/.test(xml), false);
+    assert.deepEqual(lerXlsx(buf).slice(1).map(linha => linha[0]), valores);
+  });
 });
 
 describe('utils/xlsx.js - lerXlsx', () => {
