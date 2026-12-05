@@ -1,12 +1,7 @@
 const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const Lancamento = require('../../models/Lancamento');
-const Categoria = require('../../models/Categoria');
-const FonteDestino = require('../../models/FonteDestino');
 const { ehDataValida, hojeUTC, ultimoDiaDoMes } = require('../../utils/datas');
-const { parseCsv } = require('../../utils/csv');
-const { gerarModelo, validarLinhas, normalizarNome } = require('../../utils/importacaoLancamentos');
-const { gerarModeloXlsx, lerXlsx, gerarXlsxSimples } = require('../../utils/xlsx');
 const { positiveInteger } = require('../../utils/validation');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];

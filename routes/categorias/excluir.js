@@ -3,12 +3,6 @@ const router = createAsyncRouter();
 const Categoria = require('../../models/Categoria');
 const { positiveInteger } = require('../../utils/validation');
 
-const TIPOS_VALIDOS = ['entrada', 'saida'];
-const CLASSIFICACOES_VALIDAS = ['necessidade', 'desejo', 'poupanca'];
-
-// [Critério 5] CRUD de categorias: valida tipo/classificação, duplicidade (409) e bloqueia exclusão com lançamentos.
-// GET /categorias
-
 router.delete('/:id', async (req, res) => {
   const id = positiveInteger(req.params.id);
   if (id === null) {

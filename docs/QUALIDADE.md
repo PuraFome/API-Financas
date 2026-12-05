@@ -10,7 +10,7 @@ Este projeto usa a **ISO/IEC 25010:2023** como modelo para organizar critérios 
 | Eficiência de desempenho | Paginação, limites de corpo e limite configurável do pool | Definir metas de latência e carga e medir com ambiente e dados representativos antes de expor a usuários reais |
 | Compatibilidade | Node.js 20+, MySQL 8+, OpenAPI 3.1, execução Docker | CI instala pelo lockfile e executa testes unitários e integração com MySQL |
 | Capacidade de interação | Respostas JSON de erro consistentes, documentação e demonstração | Rever acessibilidade e segurança do frontend e oferecer linguagem clara nos fluxos de exportação/exclusão |
-| Manutenibilidade | Cada endpoint tem módulo próprio; autenticação e regras de lançamento em serviços testáveis; esquema acompanhado por migrações; `app.js` separado do bootstrap | Extrair casos de uso de importação e manter testes de regressão |
+| Manutenibilidade | Cada endpoint tem módulo próprio com dependências focadas; autenticação e regras de lançamento em serviços testáveis; esquema acompanhado por migrações; `app.js` separado do bootstrap | Extrair caso de uso de importação e manter testes de regressão |
 | Flexibilidade | Configuração validada por ambiente e Compose separado para desenvolvimento | Documentar configuração suportada por provedor e evitar segredo ou dado de demonstração em produção |
 | Segurança operacional | Healthcheck, encerramento gracioso e logs sem corpo ou mensagem de erro potencialmente sensível | Definir backup/restauração, retenção, monitoramento e resposta a incidentes para o ambiente escolhido |
 

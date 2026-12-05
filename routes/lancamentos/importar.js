@@ -4,23 +4,9 @@ const logger = require('../../utils/logger');
 const Lancamento = require('../../models/Lancamento');
 const Categoria = require('../../models/Categoria');
 const FonteDestino = require('../../models/FonteDestino');
-const { ehDataValida, hojeUTC, ultimoDiaDoMes } = require('../../utils/datas');
 const { parseCsv } = require('../../utils/csv');
 const { gerarModelo, validarLinhas, normalizarNome } = require('../../utils/importacaoLancamentos');
-const { gerarModeloXlsx, lerXlsx, gerarXlsxSimples } = require('../../utils/xlsx');
-
-const TIPOS_VALIDOS = ['entrada', 'saida'];
-
-function getDefaultPeriod() {
-  const hoje = hojeUTC();
-  const [ano, mes] = hoje.split('-').map(Number);
-  const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
-  const fim = `${ano}-${String(mes).padStart(2, '0')}-${ultimoDiaDoMes(ano, mes - 1)}`;
-  return { inicio, fim };
-}
-
-// [Critério 7] Filtros por query, paginação e resumo (entradas/saídas/saldo).
-// GET /lancamentos
+const { lerXlsx } = require('../../utils/xlsx');
 
 router.post('/importar', async (req, res) => {
   const body = req.body;
