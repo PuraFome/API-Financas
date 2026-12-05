@@ -65,6 +65,18 @@ jobs:
           exit 1
       - name: Executar testes de integração
         run: npm run test:integration
+      - name: Isolar rate limit antes do smoke do frontend
+        run: docker compose restart api
+      - name: Aguardar API ficar saudável após reinício
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs api
+          exit 1
       - name: Executar smoke do frontend contra a API de teste
         run: npm run test:front-smoke
       - name: Encerrar serviços

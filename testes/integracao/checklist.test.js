@@ -240,38 +240,52 @@ test('failed import rolls back categories and sources created for the batch', as
 
 test('purchase on closing day goes to next invoice', async () => {
   const token = await login('ana@email.com', 'Ana@1234');
-  const created = await request('/lancamentos', {
-    method: 'POST',
-    headers: authHeaders(token),
-    body: JSON.stringify({
-      tipo: 'saida',
-      descricao: 'Checklist fechamento dia 3',
-      valor: 50,
-      data: '2026-11-03',
-      categoriaId: 9,
-      fonteDestinoId: 3,
-      parcelas: 1
-    })
-  });
-  assert.equal(created.status, 201);
-
   const faturas = await request('/relatorios/faturas?meses=12', {
     headers: authHeaders(token)
   });
   assert.equal(faturas.status, 200);
   const card = faturas.body.cartoes.find(item => item.id === 3);
-  const invoice = card.faturas.find(item =>
-    item.lancamentos.some(lancamento =>
-      lancamento.descricao === 'Checklist fechamento dia 3'
-    )
-  );
-  assert.equal(invoice.referencia, '2026-12');
-  assert.equal(invoice.fechamento, '2026-12-03');
+  assert.ok(card && card.faturas.length >= 2, 'devem existir ao menos duas faturas futuras');
+  const faturaEsperada = card.faturas[1];
+  const descricao = `Checklist fechamento ${Date.now()}`;
+  let criado;
 
-  await request(`/lancamentos/${created.body.id}`, {
-    method: 'DELETE',
-    headers: authHeaders(token)
-  });
+  try {
+    const created = await request('/lancamentos', {
+      method: 'POST',
+      headers: authHeaders(token),
+      body: JSON.stringify({
+        tipo: 'saida',
+        descricao,
+        valor: 50,
+        data: card.faturas[0].fechamento,
+        categoriaId: 9,
+        fonteDestinoId: card.id,
+        parcelas: 1
+      })
+    });
+    assert.equal(created.status, 201);
+    criado = created.body;
+
+    const atualizada = await request('/relatorios/faturas?meses=12', {
+      headers: authHeaders(token)
+    });
+    assert.equal(atualizada.status, 200);
+    const fatura = atualizada.body.cartoes
+      .find(item => item.id === card.id)?.faturas
+      .find(item => item.lancamentos.some(lancamento => lancamento.descricao === descricao));
+    assert.ok(fatura, 'compra deve aparecer em uma fatura futura');
+    assert.equal(fatura.referencia, faturaEsperada.referencia);
+    assert.equal(fatura.fechamento, faturaEsperada.fechamento);
+  } finally {
+    if (criado && criado.id) {
+      const removido = await request(`/lancamentos/${criado.id}`, {
+        method: 'DELETE',
+        headers: authHeaders(token)
+      });
+      assert.equal(removido.status, 204);
+    }
+  }
 });
 
 test('category reports return JSON numbers', async () => {
