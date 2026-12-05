@@ -200,6 +200,9 @@ trabalho-backend/
 │   ├── lancamentos/      # CRUD, importar, exportar e modelo
 │   ├── relatorios/       # Um módulo por relatório
 │   └── saudeFinanceira/  # Indicadores educativos
+├── services/
+│   ├── authService.js    # Hash de senha, autenticação e emissão de JWT
+│   └── lancamentoService.js # Regras de categoria, conta e parcelamento
 ├── models/
 │   ├── Usuario.js        # Cadastro transacional + buscas
 │   ├── Privacy.js        # Exportação e exclusão transacional dos dados da conta

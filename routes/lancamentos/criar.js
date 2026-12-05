@@ -1,27 +1,11 @@
 const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const logger = require('../../utils/logger');
-const Lancamento = require('../../models/Lancamento');
-const Categoria = require('../../models/Categoria');
-const FonteDestino = require('../../models/FonteDestino');
-const { ehDataValida, hojeUTC, ultimoDiaDoMes } = require('../../utils/datas');
-const { parseCsv } = require('../../utils/csv');
-const { gerarModelo, validarLinhas, normalizarNome } = require('../../utils/importacaoLancamentos');
-const { gerarModeloXlsx, lerXlsx, gerarXlsxSimples } = require('../../utils/xlsx');
+const { ehDataValida } = require('../../utils/datas');
+const lancamentoService = require('../../services/lancamentoService');
 const { positiveInteger, integerInRange, positiveMoney, isObject } = require('../../utils/validation');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];
-
-function getDefaultPeriod() {
-  const hoje = hojeUTC();
-  const [ano, mes] = hoje.split('-').map(Number);
-  const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
-  const fim = `${ano}-${String(mes).padStart(2, '0')}-${ultimoDiaDoMes(ano, mes - 1)}`;
-  return { inicio, fim };
-}
-
-// [Critério 7] Filtros por query, paginação e resumo (entradas/saídas/saldo).
-// GET /lancamentos
 
 router.post('/', async (req, res) => {
   if (!isObject(req.body)) {
@@ -82,54 +66,22 @@ router.post('/', async (req, res) => {
     return res.status(400).json({ erro: 'Dados inválidos.', campos });
   }
 
-  const categoriaIdNum = positiveInteger(categoriaId);
-  const fonteDestinoIdNum = positiveInteger(fonteDestinoId);
-  const valorNum = positiveMoney(valor);
-  const categoria = await Categoria.buscarPorId(categoriaIdNum, req.auth.id);
-  if (!categoria) {
-    return res.status(404).json({ erro: 'Categoria não encontrada.' });
-  }
-  if (categoria.tipo !== tipo) {
-    return res.status(400).json({
-      erro: 'Dados inválidos.',
-      campos: {
-        categoriaId: tipo === 'saida'
-          ? 'A categoria informada é de entrada, mas o lançamento é de saída.'
-          : 'A categoria informada é de saída, mas o lançamento é de entrada.'
-      }
-    });
-  }
-
-  const fonte = await FonteDestino.buscarPorId(fonteDestinoIdNum, req.auth.id);
-  if (!fonte) {
-    return res.status(404).json({ erro: 'Fonte/destino não encontrado.' });
-  }
-  if (parcelasFinal > 1 && tipo !== 'saida') {
-    return res.status(400).json({
-      erro: 'Dados inválidos.',
-      campos: { parcelas: 'Parcelamento só é permitido para lançamentos do tipo saida.' }
-    });
-  }
-  if (parcelasFinal > 1 && fonte.tipo !== 'cartao_credito') {
-    return res.status(400).json({
-      erro: 'Dados inválidos.',
-      campos: { parcelas: 'Parcelamento só é permitido para fontes do tipo cartao_credito.' }
-    });
-  }
-
   try {
-    const resultado = await Lancamento.criar({
+    const resultado = await lancamentoService.criar({
       usuarioId: req.auth.id,
       tipo,
       descricao: descricao.trim(),
-      valor: valorNum,
+      valor: positiveMoney(valor),
       data,
-      categoriaId: categoriaIdNum,
-      fonteDestinoId: fonteDestinoIdNum,
+      categoriaId: positiveInteger(categoriaId),
+      fonteDestinoId: positiveInteger(fonteDestinoId),
       parcelas: parcelasFinal
     });
     return res.status(201).json(resultado);
   } catch (e) {
+    if (e instanceof lancamentoService.ErroDeDominio) {
+      return res.status(e.status).json({ erro: e.message, ...(e.campos ? { campos: e.campos } : {}) });
+    }
     if (e.code === 'ER_NO_REFERENCED_ROW_2' || e.code === 'ER_NO_REFERENCED_ROW') {
       return res.status(404).json({ erro: 'Categoria ou fonte/destino não encontrado.' });
     }

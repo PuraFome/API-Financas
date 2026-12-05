@@ -1,27 +1,11 @@
 const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const logger = require('../../utils/logger');
-const Lancamento = require('../../models/Lancamento');
-const Categoria = require('../../models/Categoria');
-const FonteDestino = require('../../models/FonteDestino');
-const { ehDataValida, hojeUTC, ultimoDiaDoMes } = require('../../utils/datas');
-const { parseCsv } = require('../../utils/csv');
-const { gerarModelo, validarLinhas, normalizarNome } = require('../../utils/importacaoLancamentos');
-const { gerarModeloXlsx, lerXlsx, gerarXlsxSimples } = require('../../utils/xlsx');
+const { ehDataValida } = require('../../utils/datas');
+const lancamentoService = require('../../services/lancamentoService');
 const { positiveInteger, positiveMoney, isObject } = require('../../utils/validation');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];
-
-function getDefaultPeriod() {
-  const hoje = hojeUTC();
-  const [ano, mes] = hoje.split('-').map(Number);
-  const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
-  const fim = `${ano}-${String(mes).padStart(2, '0')}-${ultimoDiaDoMes(ano, mes - 1)}`;
-  return { inicio, fim };
-}
-
-// [Critério 7] Filtros por query, paginação e resumo (entradas/saídas/saldo).
-// GET /lancamentos
 
 router.put('/:id', async (req, res) => {
   const id = positiveInteger(req.params.id);
@@ -85,44 +69,6 @@ router.put('/:id', async (req, res) => {
     return res.status(400).json({ erro: 'Dados inválidos.', campos });
   }
 
-  const lancamentoAtual = await Lancamento.buscarPorId(id, req.auth.id);
-  if (!lancamentoAtual) {
-    return res.status(404).json({ erro: 'Lançamento não encontrado.' });
-  }
-
-  const novoTipo = tipo !== undefined ? tipo : lancamentoAtual.tipo;
-  const novaCategoriaId = categoriaId !== undefined ? positiveInteger(categoriaId) : lancamentoAtual.categoria.id;
-  const novaFonteId = fonteDestinoId !== undefined ? positiveInteger(fonteDestinoId) : lancamentoAtual.fonteDestino.id;
-
-  const categoria = await Categoria.buscarPorId(novaCategoriaId, req.auth.id);
-  if (!categoria) {
-    return res.status(404).json({ erro: 'Categoria não encontrada.' });
-  }
-  if (categoria.tipo !== novoTipo) {
-    return res.status(400).json({
-      erro: 'Dados inválidos.',
-      campos: {
-        categoriaId: novoTipo === 'saida'
-          ? 'A categoria informada é de entrada, mas o lançamento é de saída.'
-          : 'A categoria informada é de saída, mas o lançamento é de entrada.'
-      }
-    });
-  }
-
-  const fonte = await FonteDestino.buscarPorId(novaFonteId, req.auth.id);
-  if (!fonte) {
-    return res.status(404).json({ erro: 'Fonte/destino não encontrado.' });
-  }
-  if (lancamentoAtual.parcela && lancamentoAtual.parcela.includes('/')) {
-    const [, totalParcelas] = lancamentoAtual.parcela.split('/');
-    if (parseInt(totalParcelas, 10) > 1 && fonte.tipo !== 'cartao_credito') {
-      return res.status(400).json({
-        erro: 'Dados inválidos.',
-        campos: { fonteDestinoId: 'Parcelamento só é permitido para fontes do tipo cartao_credito.' }
-      });
-    }
-  }
-
   const payload = {};
   if (tipo !== undefined) payload.tipo = tipo;
   if (descricao !== undefined) payload.descricao = descricao.trim();
@@ -136,13 +82,12 @@ router.put('/:id', async (req, res) => {
   }
 
   try {
-    const affected = await Lancamento.atualizar(id, req.auth.id, payload);
-    if (affected === 0) {
-      return res.status(404).json({ erro: 'Lançamento não encontrado.' });
-    }
-    const atualizado = await Lancamento.buscarPorId(id, req.auth.id);
+    const atualizado = await lancamentoService.atualizar(req.auth.id, id, payload);
     return res.status(200).json(atualizado);
   } catch (e) {
+    if (e instanceof lancamentoService.ErroDeDominio) {
+      return res.status(e.status).json({ erro: e.message, ...(e.campos ? { campos: e.campos } : {}) });
+    }
     if (e.code === 'ER_NO_REFERENCED_ROW_2' || e.code === 'ER_NO_REFERENCED_ROW') {
       return res.status(404).json({ erro: 'Categoria ou fonte/destino não encontrado.' });
     }
