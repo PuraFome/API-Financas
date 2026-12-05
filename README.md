@@ -130,6 +130,7 @@ curl -s http://localhost:3000/health
 | `npm run dev` | Desenvolvimento (`nodemon server.js`, hot reload) |
 | `npm test` | Testes unitários (`node --test testes/unit`) |
 | `npm run test:integration` | Checklist HTTP ponta a ponta (`testes/integracao`, API + MySQL em execução) |
+| `npm run db:migrate` | Aplica migrações pendentes e registra a versão do esquema |
 | `npm run docker:up` | `docker compose up -d --build` |
 | `npm run docker:down` | `docker compose down` |
 | `npm run db:reset` | `docker compose down -v && docker compose up -d db` (reset total do banco) |
@@ -157,7 +158,7 @@ Copie de `.env.example` e preencha. **Nunca commite o `.env` real.**
 | `BCRYPT_ROUNDS` | Cost do bcrypt | `10` |
 | `CORS_ORIGIN` | Origens permitidas (CSV). **Em produção (Render)** deve ser `https://SEU_USUARIO.github.io`. **Regra:** o Origin header tem apenas `scheme://host` (sem path), então `https://user.github.io/repo` **não** corresponde. Em desenvolvimento local: `http://localhost:4200,https://SEU_USUARIO.github.io` |
 
-O serviço valida `JWT_SECRET` (32 caracteres ou mais), `BCRYPT_ROUNDS` (10–15), `PORT`, `DB_CONNECTION_LIMIT` e `TRUST_PROXY_HOPS` ao iniciar. Mantenha `TRUST_PROXY_HOPS=0` a menos que conheça a topologia do proxy confiável do deployment. O exemplo de CORS não permite a origem opaca `null`.
+O serviço valida `JWT_SECRET` (32 caracteres ou mais), `BCRYPT_ROUNDS` (10–15), `PORT`, `DB_CONNECTION_LIMIT` e `TRUST_PROXY_HOPS` ao iniciar. Antes de abrir a porta HTTP, aplica as migrações pendentes; bancos existentes com o esquema completo são adotados como baseline. Mantenha `TRUST_PROXY_HOPS=0` a menos que conheça a topologia do proxy confiável do deployment. O exemplo de CORS não permite a origem opaca `null`.
 
 > **Por que `JWT_SECRET` no `.env`?** Segurança: nunca hardcode secrets. O middleware `express-jwt` falha rápido se ausente.
 > **Em produção:** `PORT`, `DB_*`, e `JWT_SECRET` vêm do ambiente (Render). `CORS_ORIGIN` deve ser `https://SEU_USUARIO.github.io` (o host `<user>.github.io`, sem o nome do repositório).
