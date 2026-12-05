@@ -1,7 +1,7 @@
 # Roteiro de Testes — API Finanças
 
 > **Como executar**  
-> 1. Banco limpo: `docker compose down -v && docker compose up -d --build`  
+> 1. Use um projeto Compose isolado para que o volume de teste não se misture com dados locais: `docker compose -p api-financas-test up -d --build`. O comando de limpeza ao final, se necessário, é `docker compose -p api-financas-test down -v`; confira o nome do projeto antes de remover volumes.
 > 2. Aguardar `db` e `api` ficarem `healthy` (`docker compose ps`)  
 > 3. `BASE=http://localhost:3000`  
 > 4. Exporte o `.env` (necessário para assinar o token expirado da seção E): `set -a; . ./.env; set +a`  

@@ -3,7 +3,7 @@
 Site estático, zero-build e sem dependências, publicado pelo GitHub Pages a partir da pasta `/docs` deste repositório. A pasta `/docs` contém **duas partes**:
 
 - **`docs/index.html`** — documentação da API (visão geral, autenticação JWT, referência de rotas, exemplos, importação/exportação, formato de erro, CORS, saúde financeira e credenciais de demonstração). Cada rota traz exemplo de `curl` para terminal, campos pré-preenchidos e botão **Testar** que envia a requisição e exibe abaixo o status e a resposta em JSON (também formatada em campos quando for um objeto).
-- **`docs/demo/`** — a aplicação financeira completa (login, cadastro, lançamentos, cadastro de fontes/destinos, categorias, relatórios, saúde financeira) como demonstração ao vivo, conectada à API publicada.
+- **`docs/demo/`** — a aplicação financeira completa (login, cadastro, lançamentos, cadastro de fontes/destinos, categorias, relatórios e saúde financeira), configurada para usar uma API local ou o endpoint definido em `PROD_API_BASE`.
 
 ## Servir localmente
 
@@ -24,7 +24,7 @@ Alternativa com qualquer servidor estático:
 npx serve docs -l 4200
 ```
 
-> A API precisa estar de pé em `http://localhost:3000` (veja o README da raiz). O `docs/demo/config.js` resolve a base automaticamente: em `localhost`/porta `4200` usa `http://localhost:3000`; em qualquer outro host usa `PROD_API_BASE` — ajuste essa constante para a URL do Render antes do deploy.
+> A API precisa estar de pé em `http://localhost:3000` (veja o README da raiz). O `docs/demo/config.js` resolve a base automaticamente: em `localhost`/porta `4200` usa `http://localhost:3000`; em qualquer outro host usa `PROD_API_BASE`. A URL configurada não garante disponibilidade do serviço hospedado.
 
 ## GitHub Pages
 
@@ -51,7 +51,7 @@ docs/
 
 ## Configuração de Produção
 
-- **`docs/demo/config.js`** — a constante `PROD_API_BASE` já aponta para a API publicada no Render (`https://trabalho-backend-jrkv.onrender.com`). Edite-a apenas se a API for publicada em outra URL.
+- **`docs/demo/config.js`** — a constante `PROD_API_BASE` está configurada como `https://trabalho-backend-jrkv.onrender.com`. Confirme e atualize o endpoint e o CORS ao preparar um deployment; a configuração do repositório não comprova que o serviço esteja ativo.
 - **Backend `.env` (produção)** — `CORS_ORIGIN=https://SEU_USUARIO.github.io` (host apenas, sem path).
 
 ## Login de demonstração

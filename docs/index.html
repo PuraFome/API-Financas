@@ -215,7 +215,7 @@
         <h3>Base URL</h3>
         <ul>
           <li>Local: <code>http://localhost:3000</code></li>
-          <li>Produção (deploy atual, Render): <code>https://trabalho-backend-jrkv.onrender.com</code></li>
+          <li>Endpoint configurado para deployment: <code>https://trabalho-backend-jrkv.onrender.com</code> (a configuração não confirma disponibilidade)</li>
         </ul>
         <p>Todos os caminhos da <a href="#rotas">referência de rotas</a> e da <a href="#referencia">referência detalhada</a> são relativos à Base URL.</p>
       </div>
@@ -1050,9 +1050,9 @@ curl -s http://localhost:3000/health
 
     <section id="demo">
       <h2>Demonstração</h2>
-      <p>Experimente a aplicação completa (login, lançamentos, relatórios) conectada à API publicada em produção:</p>
+      <p>Experimente a aplicação completa (login, lançamentos e relatórios), configurada para conectar à API definida em <code>PROD_API_BASE</code>:</p>
       <a href="demo/" class="demo-link">Abrir demonstração →</a>
-      <p class="text-muted" style="font-size:0.875rem;">A demo se conecta à API publicada (Render). Use as credenciais de demonstração: <code>ana@email.com</code> / <code>Ana@1234</code>.</p>
+      <p class="text-muted" style="font-size:0.875rem;">A disponibilidade depende do deployment configurado. Use as credenciais de demonstração: <code>ana@email.com</code> / <code>Ana@1234</code>.</p>
     </section>
   </main>
 
@@ -2182,7 +2182,6 @@ curl -s http://localhost:3000/health
     }
 
     var GH_FILES = {
-      'routes/auth.js': 'tree/main/routes/auth',
       'routes/auth/cadastro.js': 'blob/main/routes/auth/cadastro.js',
       'routes/auth/login.js': 'blob/main/routes/auth/login.js',
       'routes/auth/': 'tree/main/routes/auth',
@@ -2190,22 +2189,19 @@ curl -s http://localhost:3000/health
       'database/schema.sql': 'blob/main/database/schema.sql',
       'middleware/auth.js': 'blob/main/middleware/auth.js',
       'server.js': 'blob/main/server.js',
-      'routes/categorias.js': 'tree/main/routes/categorias',
       'routes/categorias/': 'tree/main/routes/categorias',
-      'routes/fontesDestinos.js': 'tree/main/routes/fontesDestinos',
       'routes/fontesDestinos/': 'tree/main/routes/fontesDestinos',
-      'routes/lancamentos.js': 'tree/main/routes/lancamentos',
+      'routes/lancamentos/': 'tree/main/routes/lancamentos',
       'routes/lancamentos/criar.js': 'blob/main/routes/lancamentos/criar.js',
       'routes/lancamentos/listar.js': 'blob/main/routes/lancamentos/listar.js',
       'models/Lancamento.js': 'blob/main/models/Lancamento.js',
       'utils/parcelas.js': 'blob/main/utils/parcelas.js',
-      'routes/relatorios.js': 'tree/main/routes/relatorios',
+      'routes/relatorios/': 'tree/main/routes/relatorios',
       'routes/relatorios/categorias.js': 'blob/main/routes/relatorios/categorias.js',
       'routes/relatorios/fontes-destinos.js': 'blob/main/routes/relatorios/fontes-destinos.js',
       'models/Relatorio.js': 'blob/main/models/Relatorio.js',
       'utils/datas.js': 'blob/main/utils/datas.js',
       'utils/faturas.js': 'blob/main/utils/faturas.js',
-      'routes/saudeFinanceira.js': 'tree/main/routes/saudeFinanceira',
       'routes/saudeFinanceira/': 'tree/main/routes/saudeFinanceira',
       'utils/saude.js': 'blob/main/utils/saude.js',
       'models/Saude.js': 'blob/main/models/Saude.js',

@@ -2,7 +2,7 @@
 
 Data: 2026-11-18
 
-> Atualização de privacidade (2026-12-05): cadastro e banco final deixaram de usar CPF por não haver finalidade funcional na aplicação; a migração `database/migrations/002_remover_cpf.sql` remove a coluna de bancos legados. Os resultados abaixo são o registro histórico da revisão inicial.
+> **Documento histórico — não representa o estado final do MVP.** Esta revisão foi feita em 2026-11-18. Os números, comandos e critérios abaixo são um retrato daquela etapa e não devem ser usados como evidência da versão atual. Consulte [`docs/QUALIDADE.md`](docs/QUALIDADE.md), [`docs/SEGURANCA.md`](docs/SEGURANCA.md), [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md) e o README para o estado atual.
 
 ## Resumo
 

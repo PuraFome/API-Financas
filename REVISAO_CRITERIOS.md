@@ -2,7 +2,7 @@
 
 Data: 2026-11-18
 
-> Atualização de privacidade (2026-12-05): o cadastro não solicita CPF e a migração `002_remover_cpf.sql` apaga o campo legado. Os critérios abaixo registram uma avaliação histórica e não descrevem o contrato atual da API.
+> **Documento histórico — não representa o estado final do MVP.** Esta pontuação e os critérios abaixo registram a avaliação de 2026-11-18; itens como CPF e autenticação bcrypt já não descrevem o contrato atual. Consulte [`docs/QUALIDADE.md`](docs/QUALIDADE.md), [`docs/SEGURANCA.md`](docs/SEGURANCA.md), [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md) e o README para o estado atual.
 
 ## Resumo
 

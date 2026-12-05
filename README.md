@@ -189,7 +189,7 @@ O `seed.sql` cria dois usuários com hashes bcrypt legados. O primeiro login mig
 trabalho-backend/
 ├── .env.example          # Template de variáveis (versionado)
 ├── .gitignore            # Ignora .env, node_modules, .omo/, logs
-├── package.json          # Scripts + 7 dependências permitidas
+├── package.json          # Scripts e dependências da aplicação
 ├── app.js                # Configuração Express, segurança, CORS, health e routers
 ├── server.js             # Inicialização e encerramento gracioso
 ├── config.js             # Validação antecipada das variáveis de ambiente
@@ -269,7 +269,7 @@ trabalho-backend/
 A pasta `/docs` é um site estático, zero-build e sem dependências, publicado pelo **GitHub Pages**, com duas partes:
 
 - **`docs/index.html`** — **documentação da API** (visão geral, autenticação JWT, referência de rotas, exemplos, formato de erro, CORS e credenciais de demonstração). Cada rota traz exemplo de `curl` para terminal, campos pré-preenchidos e botão **Testar** que exibe a resposta real (status + JSON, formatado em campos quando aplicável).
-- **`docs/demo/`** — **demonstração ao vivo** da aplicação financeira (login, cadastro, lançamentos, cadastro de fontes/destinos, categorias, relatórios, saúde financeira), conectada à API publicada.
+- **`docs/demo/`** — demonstração web da aplicação financeira, configurada para API local ou para o endpoint em `PROD_API_BASE`.
 
 ### Servir localmente
 
@@ -284,7 +284,7 @@ O servidor embutido (Node puro, sem dependências) publica `docs/` em **http://l
 - Documentação: **http://localhost:4200/**
 - Demonstração: **http://localhost:4200/demo/**
 
-> A API precisa estar de pé em `http://localhost:3000` (veja Setup acima). O `docs/demo/config.js` resolve a base automaticamente: em `localhost`/porta `4200` usa `http://localhost:3000`; em qualquer outro host usa `PROD_API_BASE` — a constante já aponta para a API publicada (`https://trabalho-backend-jrkv.onrender.com`); ajuste-a apenas se publicar a API em outro lugar.
+> A API precisa estar de pé em `http://localhost:3000` (veja Setup acima). O `docs/demo/config.js` resolve a base automaticamente: em `localhost`/porta `4200` usa `http://localhost:3000`; em qualquer outro host usa `PROD_API_BASE`. A URL configurada (`https://trabalho-backend-jrkv.onrender.com`) não garante disponibilidade do serviço hospedado.
 
 ### GitHub Pages
 
@@ -296,7 +296,7 @@ O servidor embutido (Node puro, sem dependências) publica `docs/` em **http://l
 
 ### Configuração de Produção
 
-- **`docs/demo/config.js`** — a constante `PROD_API_BASE` já aponta para a API publicada no Render (`https://trabalho-backend-jrkv.onrender.com`). Edite-a apenas se a API for publicada em outra URL.
+- **`docs/demo/config.js`** — `PROD_API_BASE` está configurada como `https://trabalho-backend-jrkv.onrender.com`. Confirme e atualize o endpoint e o CORS ao preparar um deployment; esta configuração não comprova que o serviço esteja ativo.
 - **Backend `.env` (produção)** — `CORS_ORIGIN=https://SEU_USUARIO.github.io` (host apenas, sem path).
 
 ### Login de demonstração
@@ -600,7 +600,7 @@ for cada mês futuro:
 | 9 | **Fechamento no dia → fatura seguinte** | Seed: Notebook em 19/11 (Cartão Nubank fech=3) → parcela 1 referência **2026-12** (não 11) | ✅ |
 | 10 | **Números, não strings** (relatórios/lancamentos/faturas) | `typeof item.valor === 'number'` em todos; `totalPaginas` inteiro; `limiteUtilizado` number | ✅ |
 | 11 | **`.env` fora, `.env.example` dentro** | `git check-ignore .env` → 0 (ignorado); `git check-ignore .env.example` → 1 (não ignorado) | ✅ |
-| 12 | **README reproduzível do zero** | `docker compose down -v && cp .env.example .env && docker compose up -d --build` → `/health` 200; modo local idem | ✅ |
+| 12 | **README reproduzível do zero** | Subir a composição em projeto Docker isolado (por exemplo, `docker compose -p api-financas-test up -d --build`) → `/health` 200; modo local idem. Remover o volume somente desse projeto de teste após a validação | ✅ |
 
 > Os 12 itens são verificáveis pelo roteiro executável [`testes/requisicoes.md`](testes/requisicoes.md). Os testes unitários automatizados cobrem datas, parcelas, faturas, saúde financeira e serviços de aplicação.
 
