@@ -201,7 +201,7 @@
       <p>A API foi desenvolvida com as seguintes características:</p>
       <ul>
         <li><strong>Sem ORM</strong> — SQL cru com <code>mysql2</code> e prepared statements (<code>?</code>).</li>
-        <li><strong>Autenticação stateless</strong> — JWT (HS256, 1h) + middleware <code>express-jwt</code>.</li>
+        <li><strong>Autenticação</strong> — JWT HS256 (1h), com verificação da conta e rate limit para login e cadastro.</li>
         <li><strong>Isolamento total</strong> — todo SQL filtra <code>usuario_id = req.auth.id</code>; acesso cruzado → <strong>404</strong>.</li>
         <li><strong>Parcelamento real</strong> — divisão em centavos, resto na 1ª parcela, <code>grupo_parcelamento</code> UUID.</li>
         <li><strong>Docker-first</strong> — <code>docker compose up -d --build</code> sobe DB + API com healthchecks.</li>
@@ -244,7 +244,7 @@ curl http://localhost:3000/health
 
     <section id="autenticacao">
       <h2>Autenticação</h2>
-      <p>A API usa JWT (HS256, expiração de 1h). O token deve ser enviado no header <code>Authorization: Bearer &lt;token&gt;</code> nas rotas protegidas.</p>
+      <p>A API usa JWT (HS256, expiração de 1h, com o identificador da conta). O token deve ser enviado no header <code>Authorization: Bearer &lt;token&gt;</code> nas rotas protegidas. Tokens de contas excluídas são recusados.</p>
       <h3>Endpoints de auth</h3>
       <table>
         <thead><tr><th>Método</th><th>Caminho</th><th>Corpo</th><th>Status</th></tr></thead>
@@ -1723,7 +1723,6 @@ curl -s http://localhost:3000/health
       'GET /auth/me': {
         '200': {},
         '401': { auth: 'invalid', nota: 'Enviado com token inválido.' },
-        '404': { auth: 'fixed', token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjE0NzQ4MzY0Nywibm9tZSI6IkZhbnRhc21hIiwiZW1haWwiOiJmYW50YXNtYUBleGVtcGxvLmNvbSIsImlhdCI6MTc5NTYzNDIzOCwiZXhwIjoyMTEwOTk0MjM4fQ.MZfvPx-e4EA7SqndbLsUOKxhtu5jeV1qPP46VQFPuQ0', nota: 'Forçado com um token fixo (JWT válido assinado com o JWT_SECRET) de um usuário inexistente (id 2147483647) — por isso o 404.' }
       },
       'GET /categorias': {
         '200': { query: { tipo: 'saida' } },
@@ -2184,22 +2183,22 @@ curl -s http://localhost:3000/health
     }
 
     var GH_FILES = {
-      'routes/auth.js': 'blob/main/routes/auth.js',
+      'routes/auth.js': 'tree/main/routes/auth',
       'utils/cpf.js': 'blob/main/utils/cpf.js',
       'models/Usuario.js': 'blob/main/models/Usuario.js',
       'database/schema.sql': 'blob/main/database/schema.sql',
       'middleware/auth.js': 'blob/main/middleware/auth.js',
       'server.js': 'blob/main/server.js',
-      'routes/categorias.js': 'blob/main/routes/categorias.js',
-      'routes/fontesDestinos.js': 'blob/main/routes/fontesDestinos.js',
-      'routes/lancamentos.js': 'blob/main/routes/lancamentos.js',
+      'routes/categorias.js': 'tree/main/routes/categorias',
+      'routes/fontesDestinos.js': 'tree/main/routes/fontesDestinos',
+      'routes/lancamentos.js': 'tree/main/routes/lancamentos',
       'models/Lancamento.js': 'blob/main/models/Lancamento.js',
       'utils/parcelas.js': 'blob/main/utils/parcelas.js',
-      'routes/relatorios.js': 'blob/main/routes/relatorios.js',
+      'routes/relatorios.js': 'tree/main/routes/relatorios',
       'models/Relatorio.js': 'blob/main/models/Relatorio.js',
       'utils/datas.js': 'blob/main/utils/datas.js',
       'utils/faturas.js': 'blob/main/utils/faturas.js',
-      'routes/saudeFinanceira.js': 'blob/main/routes/saudeFinanceira.js',
+      'routes/saudeFinanceira.js': 'tree/main/routes/saudeFinanceira',
       'utils/saude.js': 'blob/main/utils/saude.js',
       'models/Saude.js': 'blob/main/models/Saude.js',
       'package.json': 'blob/main/package.json',

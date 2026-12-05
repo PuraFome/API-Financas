@@ -70,6 +70,27 @@ class Usuario {
     );
     return rows[0];
   }
+
+  async buscarPorIdComSenha(id) {
+    const [rows] = await pool.query(
+      'SELECT id, senha_hash FROM usuarios WHERE id = ?',
+      [id]
+    );
+    return rows[0];
+  }
+
+  async existe(id) {
+    const [rows] = await pool.query('SELECT 1 FROM usuarios WHERE id = ? LIMIT 1', [id]);
+    return rows.length === 1;
+  }
+
+  async actualizarPerfil(id, { nome, email }) {
+    await pool.query(
+      'UPDATE usuarios SET nome = ?, email = ? WHERE id = ?',
+      [nome, email, id]
+    );
+    return this.buscarPorId(id);
+  }
 }
 
 module.exports = new Usuario();

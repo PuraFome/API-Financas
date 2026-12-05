@@ -57,6 +57,8 @@ docs/
 
 Use o usuário do seed: `ana@email.com` / `Ana@1234`.
 
+Use somente a conta de demonstração com dados fictícios. `GET /auth/exportacao` exporta os dados da conta e `DELETE /auth/me` solicita sua exclusão com confirmação de senha. Veja os controles e limites em [`PRIVACIDADE.md`](PRIVACIDADE.md). O contrato está em [`openapi.yaml`](openapi.yaml).
+
 ## Autenticação e trade-off de segurança (localStorage/XSS)
 
 O token JWT retornado por `POST /auth/login` é guardado em `localStorage` (`docs/demo/app.js`: `getToken`/`setToken`/`clearToken`).

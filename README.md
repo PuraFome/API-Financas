@@ -29,7 +29,7 @@
 Esta API foi desenvolvida para a disciplina de **Backend** com as seguintes características:
 
 - **Sem ORM** — SQL cru com `mysql2` e prepared statements (`?`)
-- **Autenticação stateless** — JWT (HS256, 1h) + middleware `express-jwt`
+- **Autenticação** — JWT HS256 com verificação da conta em cada requisição e limites de tentativas por endereço de conexão
 - **Isolamento total** — todo SQL filtra `usuario_id = req.auth.id`; acesso cruzado → **404**
 - **Parcelamento real** — divisão em centavos, resto na 1ª parcela, `grupo_parcelamento` UUID
 - **Faturas de cartão** — regra de fechamento/vencimento fiel ao enunciado (Tabela 11.3)
@@ -78,8 +78,10 @@ curl -s http://localhost:3000/health
 ```
 
 **O que acontece:**  
-- `db`: MySQL 8.4, volume `db_data` persiste dados, roda `schema.sql` + `seed.sql` no primeiro boot
+- `db`: MySQL 8.4, volume `db_data` persiste dados e roda `schema.sql`; o override de desenvolvimento adiciona o `seed.sql`
 - `api`: Imagem multi-stage Node 24 slim, roda na porta 3000 (host) / 3000 (rede interna)
+
+Para executar sem dados demonstrativos, use apenas `docker compose -f docker-compose.yml up -d --build` e configure credenciais próprias. Não monte o override em produção.
 
 > **Importante:** Não rode `docker compose down -v` a menos que queira apagar o banco. Para resetar mantendo a imagem: `npm run db:reset` (derrota o volume e recria só o banco).
 
@@ -152,6 +154,8 @@ Copie de `.env.example` e preencha. **Nunca commite o `.env` real.**
 | `BCRYPT_ROUNDS` | Cost do bcrypt | `10` |
 | `CORS_ORIGIN` | Origens permitidas (CSV). **Em produção (Render)** deve ser `https://SEU_USUARIO.github.io`. **Regra:** o Origin header tem apenas `scheme://host` (sem path), então `https://user.github.io/repo` **não** corresponde. Em desenvolvimento local: `http://localhost:4200,https://SEU_USUARIO.github.io` |
 
+O serviço valida `JWT_SECRET` (32 caracteres ou mais), `BCRYPT_ROUNDS` (10–15), `PORT` e `DB_CONNECTION_LIMIT` ao iniciar. O exemplo de CORS não permite a origem opaca `null`.
+
 > **Por que `JWT_SECRET` no `.env`?** Segurança: nunca hardcode secrets. O middleware `express-jwt` falha rápido se ausente.
 > **Em produção:** `PORT`, `DB_*`, e `JWT_SECRET` vêm do ambiente (Render). `CORS_ORIGIN` deve ser `https://SEU_USUARIO.github.io` (o host `<user>.github.io`, sem o nome do repositório).
 
@@ -166,7 +170,7 @@ O `seed.sql` cria dois usuários com hashes bcrypt reais (cost 10). Use para tes
 | Ana Souza | `ana@email.com` | `Ana@1234` | `52998224725` |
 | Bruno Lima | `bruno@email.com` | `Bruno@1234` | `11144477735` |
 
-> **⚠️ Dados de demonstração apenas.** Não use em produção. O seed inclui 3 meses de lançamentos relativos a `CURDATE()` + compra parcelada 10× (Notebook R$ 3.000,00 no Cartão Nubank).
+> **⚠️ Dados de demonstração apenas.** Não use em produção. O seed inclui 3 meses de lançamentos relativos a `CURDATE()` + compra parcelada 10× (Notebook R$ 3.000,00 no Cartão Nubank). O seed é incluído somente pelo override local de desenvolvimento; deployments devem usar a composição base e criar usuários próprios.
 
 ---
 
@@ -177,19 +181,24 @@ trabalho-backend/
 ├── .env.example          # Template de variáveis (versionado)
 ├── .gitignore            # Ignora .env, node_modules, .omo/, logs
 ├── package.json          # Scripts + 7 dependências permitidas
-├── server.js             # Bootstrap Express, CORS, health, routers
+├── app.js                # Configuração Express, segurança, CORS, health e routers
+├── server.js             # Inicialização e encerramento gracioso
+├── config.js             # Validação antecipada das variáveis de ambiente
 ├── middleware/
 │   ├── cors.js           # CORS próprio (allowlist CORS_ORIGIN)
-│   └── auth.js           # express-jwt (HS256, requestProperty: 'auth')
+│   ├── auth.js           # JWT HS256 e invalidação após exclusão da conta
+│   ├── security.js       # Cabeçalhos, request ID e no-store
+│   └── rateLimit.js      # Limites para login/cadastro (instância única)
 ├── routes/
-│   ├── auth.js           # POST /cadastro, POST /login, GET /me
-│   ├── categorias.js     # CRUD /categorias
-│   ├── fontesDestinos.js # CRUD /fontes-destinos
-│   ├── lancamentos.js    # CRUD /lancamentos (+ parcelamento)
-│   ├── relatorios.js     # GET /categorias, /fontes-destinos, /faturas
-│   └── saudeFinanceira.js# GET /saude-financeira (desafio)
+│   ├── auth/             # Um módulo por operação + agregador index.js
+│   ├── categorias/       # listar, criar, atualizar e excluir
+│   ├── fontesDestinos/   # listar, criar, atualizar e excluir
+│   ├── lancamentos/      # CRUD, importar, exportar e modelo
+│   ├── relatorios/       # Um módulo por relatório
+│   └── saudeFinanceira/  # Indicadores educativos
 ├── models/
 │   ├── Usuario.js        # Cadastro transacional + buscas
+│   ├── Privacy.js        # Exportação e exclusão transacional dos dados da conta
 │   ├── Categoria.js      # Listar/criar/atualizar/excluir + contagem
 │   ├── FonteDestino.js   # CRUD + listarCartoes + contagem
 │   ├── Lancamento.js     # Transação parcelada + listar/detalhar/atualizar/excluir
@@ -204,10 +213,13 @@ trabalho-backend/
 │   ├── xlsx.js           # Leitura/escrita de .xlsx (ZIP + SpreadsheetML) sem dependências
 │   ├── importacaoLancamentos.js # Modelo e validação da importação por linha/célula
 │   └── saude.js          # 12 indicadores + projeção + dicas
+│   ├── asyncRouter.js    # Encaminha erros async ao error handler
+│   └── logger.js         # Logs sem payloads de dados pessoais
 ├── database/
 │   ├── connection.js     # Pool mysql2/promise (UTC, dateStrings)
 │   ├── schema.sql        # 4 tabelas, FKs, UNIQUE/CHECK nomeados
 │   └── seed.sql          # 2 usuários + 3 meses + 10× parcelado
+├── docs/openapi.yaml     # Contrato OpenAPI 3.1
 ├── testes/
 │   ├── unit/             # node:test (CPF, datas, parcelas, faturas, saúde, importação, xlsx)
 │   └── requisicoes.md    # Roteiro curl TODAS as rotas (A–L)
@@ -219,6 +231,8 @@ trabalho-backend/
 ├── docs/                 # Site estático (GitHub Pages source)
 │   ├── index.html        # Documentação da API (visão geral, auth, rotas, exemplos, importação/exportação, erros, CORS, saúde, painéis interativos)
 │   ├── README.md         # Documentação do site (docs + demo)
+│   ├── openapi.yaml      # Contrato OpenAPI 3.1
+│   ├── PRIVACIDADE.md    # Dados tratados, controles e limites do projeto
 │   ├── .nojekyll         # Desativa Jekyll no GitHub Pages
 │   └── demo/             # Demonstração ao vivo (app financeira)
 │       ├── index.html    # Shell HTML com abas (Login, Lançamentos, Fontes/Destinos, Categorias, Relatórios, Saúde Financeira)
@@ -278,9 +292,12 @@ Use o usuário do seed: `ana@email.com` / `Ana@1234`.
 | Método | Caminho | Protegida | Corpo / Query | Status Possíveis |
 |--------|---------|-----------|---------------|------------------|
 | GET | `/health` | **Não** | — | 200, 503 |
-| POST | `/auth/cadastro` | Não | `{nome,email,cpf,senha}` | 201, 400, 409, 500 |
-| POST | `/auth/login` | Não | `{email,senha}` | 200, 401, 500 |
-| GET | `/auth/me` | **Sim** | — | 200, 401, 404 |
+| POST | `/auth/cadastro` | Não | `{nome,email,cpf,senha}` | 201, 400, 409, 429, 500 |
+| POST | `/auth/login` | Não | `{email,senha}` | 200, 401, 429, 500 |
+| GET | `/auth/me` | **Sim** | — | 200, 401 |
+| PATCH | `/auth/me` | **Sim** | `{nome,email}` | 200, 400, 401, 409 |
+| GET | `/auth/exportacao` | **Sim** | — | 200, 401 |
+| DELETE | `/auth/me` | **Sim** | `{senha}` para confirmação | 204, 400, 401 |
 | GET | `/categorias` | Sim | `?tipo=entrada\|saida` | 200, 400, 401 |
 | POST | `/categorias` | Sim | `{nome,tipo,classificacao?}` | 201, 400, 409, 401 |
 | PUT | `/categorias/:id` | Sim | `{nome?,tipo?,classificacao?}` | 200, 400, 404, 409, 401 |
@@ -305,6 +322,16 @@ Use o usuário do seed: `ana@email.com` / `Ana@1234`.
 ### Justificativa do `/health`
 
 Rota **pública** de infraestrutura: usada pelo Docker (`healthcheck`) e por balanceadores/monitoramento para saber se a API e o banco respondem. Não expõe **nenhum dado de negócio** (sem usuário, sem token). A regra *"todas as rotas exceto cadastro/login exigem token"* aplica-se às rotas de **dados**; `/health` é rota de **infraestrutura** e não conflita com essa política.
+
+---
+
+## Privacidade e contrato da API
+
+Os dados tratados, controles implementados e decisões necessárias antes de operar com dados reais estão em [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md). A API permite exportar os dados da conta em JSON e excluí-la com confirmação de senha. Use apenas dados fictícios na demonstração.
+
+O contrato OpenAPI 3.1 está em [`docs/openapi.yaml`](docs/openapi.yaml). O CI executa a suíte unitária em pull requests e pushes para `main`.
+
+O rate limit atual mantém contadores em memória e serve apenas a uma instância. Uma implantação com múltiplas instâncias precisa de armazenamento compartilhado. O projeto não declara conformidade legal ou certificação ISO: finalidade, bases legais, retenção, fornecedores e resposta a incidentes dependem do deployment.
 
 ---
 

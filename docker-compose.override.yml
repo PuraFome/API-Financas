@@ -1,4 +1,7 @@
 services:
+  db:
+    volumes:
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
   api:
     build:
       context: .

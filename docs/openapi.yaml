@@ -1,0 +1,278 @@
+openapi: 3.1.0
+info:
+  title: API Finanças Pessoais
+  version: 1.0.0
+  description: API REST para controle financeiro pessoal. Valores privados não devem ser armazenados em cache.
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: Infraestrutura
+  - name: Autenticação e privacidade
+  - name: Categorias
+  - name: Fontes e destinos
+  - name: Lançamentos
+  - name: Relatórios
+  - name: Saúde financeira
+paths:
+  /health:
+    get:
+      tags: [Infraestrutura]
+      summary: Verifica a API e o banco
+      responses:
+        '200': { description: API e banco disponíveis }
+        '503': { description: Serviço degradado }
+  /auth/cadastro:
+    post:
+      tags: [Autenticação e privacidade]
+      summary: Cria uma conta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome, email, cpf, senha]
+              properties:
+                nome: { type: string, maxLength: 120 }
+                email: { type: string, format: email, maxLength: 160 }
+                cpf: { type: string, minLength: 11, maxLength: 14, description: Usado apenas na unicidade da conta. }
+                senha: { type: string, minLength: 8, writeOnly: true }
+      responses:
+        '201': { description: Conta criada }
+        '400': { description: Entrada inválida }
+        '409': { description: E-mail ou CPF já cadastrado }
+        '429': { description: Limite de cadastros excedido }
+  /auth/login:
+    post:
+      tags: [Autenticação e privacidade]
+      summary: Autentica uma conta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, senha]
+              properties:
+                email: { type: string, format: email }
+                senha: { type: string, writeOnly: true }
+      responses:
+        '200':
+          description: Token emitido
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, usuario]
+                properties:
+                  token: { type: string }
+                  usuario:
+                    type: object
+                    properties:
+                      id: { type: integer }
+                      nome: { type: string }
+                      email: { type: string, format: email }
+        '401': { description: Credenciais inválidas }
+        '429': { description: Limite de tentativas excedido }
+  /auth/me:
+    get:
+      tags: [Autenticação e privacidade]
+      security: [{ bearerAuth: [] }]
+      summary: Consulta o perfil autenticado
+      responses:
+        '200': { description: Perfil da conta }
+        '401': { description: Token inválido ou expirado }
+    delete:
+      tags: [Autenticação e privacidade]
+      security: [{ bearerAuth: [] }]
+      summary: Exclui a conta e os dados associados
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [senha]
+              properties:
+                senha: { type: string, writeOnly: true }
+      responses:
+        '204': { description: Conta excluída }
+        '400': { description: Confirmação de senha ausente }
+        '401': { description: Token ou senha inválidos }
+    patch:
+      tags: [Autenticação e privacidade]
+      security: [{ bearerAuth: [] }]
+      summary: Corrige nome e e-mail da conta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome, email]
+              properties:
+                nome: { type: string, maxLength: 120 }
+                email: { type: string, format: email, maxLength: 160 }
+      responses:
+        '200': { description: Perfil atualizado }
+        '400': { description: Entrada inválida }
+        '409': { description: E-mail já cadastrado }
+  /auth/exportacao:
+    get:
+      tags: [Autenticação e privacidade]
+      security: [{ bearerAuth: [] }]
+      summary: Exporta dados pessoais em JSON
+      responses:
+        '200': { description: Arquivo JSON com os dados da conta }
+        '401': { description: Token inválido ou expirado }
+  /categorias:
+    get:
+      tags: [Categorias]
+      security: [{ bearerAuth: [] }]
+      summary: Lista categorias da conta
+      responses:
+        '200': { description: Lista de categorias }
+    post:
+      tags: [Categorias]
+      security: [{ bearerAuth: [] }]
+      summary: Cria categoria
+      responses:
+        '201': { description: Categoria criada }
+  /categorias/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    put:
+      tags: [Categorias]
+      security: [{ bearerAuth: [] }]
+      summary: Atualiza categoria
+      responses:
+        '200': { description: Categoria atualizada }
+    delete:
+      tags: [Categorias]
+      security: [{ bearerAuth: [] }]
+      summary: Exclui categoria
+      responses:
+        '204': { description: Categoria excluída }
+  /fontes-destinos:
+    get:
+      tags: [Fontes e destinos]
+      security: [{ bearerAuth: [] }]
+      summary: Lista fontes e destinos da conta
+      responses:
+        '200': { description: Lista de fontes e destinos }
+    post:
+      tags: [Fontes e destinos]
+      security: [{ bearerAuth: [] }]
+      summary: Cria fonte ou destino
+      responses:
+        '201': { description: Registro criado }
+  /fontes-destinos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    put:
+      tags: [Fontes e destinos]
+      security: [{ bearerAuth: [] }]
+      summary: Atualiza fonte ou destino
+      responses:
+        '200': { description: Registro atualizado }
+    delete:
+      tags: [Fontes e destinos]
+      security: [{ bearerAuth: [] }]
+      summary: Exclui fonte ou destino
+      responses:
+        '204': { description: Registro excluído }
+  /lancamentos:
+    get:
+      tags: [Lançamentos]
+      security: [{ bearerAuth: [] }]
+      summary: Lista lançamentos com filtros e paginação
+      responses:
+        '200': { description: Lançamentos da conta }
+    post:
+      tags: [Lançamentos]
+      security: [{ bearerAuth: [] }]
+      summary: Cria lançamento ou parcelas
+      responses:
+        '201': { description: Lançamento criado }
+  /lancamentos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Lançamentos]
+      security: [{ bearerAuth: [] }]
+      summary: Consulta lançamento
+      responses:
+        '200': { description: Lançamento encontrado }
+    put:
+      tags: [Lançamentos]
+      security: [{ bearerAuth: [] }]
+      summary: Atualiza lançamento
+      responses:
+        '200': { description: Lançamento atualizado }
+    delete:
+      tags: [Lançamentos]
+      security: [{ bearerAuth: [] }]
+      summary: Exclui lançamento
+      responses:
+        '204': { description: Lançamento excluído }
+  /lancamentos/importar:
+    post:
+      tags: [Lançamentos]
+      security: [{ bearerAuth: [] }]
+      summary: Importa lançamentos CSV ou XLSX
+      responses:
+        '201': { description: Importação processada }
+  /lancamentos/importar/modelo:
+    get:
+      tags: [Lançamentos]
+      security: [{ bearerAuth: [] }]
+      summary: Baixa modelo de importação
+      responses:
+        '200': { description: Modelo CSV ou XLSX }
+  /lancamentos/exportar:
+    get:
+      tags: [Lançamentos]
+      security: [{ bearerAuth: [] }]
+      summary: Exporta lançamentos
+      responses:
+        '200': { description: Arquivo XLSX }
+  /relatorios/categorias:
+    get:
+      tags: [Relatórios]
+      security: [{ bearerAuth: [] }]
+      summary: Consulta relatório por categoria
+      responses:
+        '200': { description: Totais do período }
+  /relatorios/fontes-destinos:
+    get:
+      tags: [Relatórios]
+      security: [{ bearerAuth: [] }]
+      summary: Consulta relatório por fonte/destino
+      responses:
+        '200': { description: Totais do período }
+  /relatorios/faturas:
+    get:
+      tags: [Relatórios]
+      security: [{ bearerAuth: [] }]
+      summary: Consulta faturas de cartão
+      responses:
+        '200': { description: Faturas e limites }
+  /saude-financeira:
+    get:
+      tags: [Saúde financeira]
+      security: [{ bearerAuth: [] }]
+      summary: Consulta indicadores educativos de saúde financeira
+      responses:
+        '200': { description: Indicadores e projeções, sem recomendação financeira }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }

@@ -1,4 +1,5 @@
 const { expressjwt } = require('express-jwt');
+const Usuario = require('../models/Usuario');
 
 if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET não configurado');
@@ -8,5 +9,6 @@ if (!process.env.JWT_SECRET) {
 module.exports = expressjwt({
   secret: process.env.JWT_SECRET,
   algorithms: ['HS256'],
-  requestProperty: 'auth'
+  requestProperty: 'auth',
+  isRevoked: async (req, token) => !(await Usuario.existe(token.payload.id))
 });
