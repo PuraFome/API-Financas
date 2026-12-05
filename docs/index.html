@@ -196,6 +196,7 @@
   <main class="container">
     <section id="visao-geral">
       <h1>Documentação da API</h1>
+      <p><a href="./openapi.yaml">Contrato OpenAPI 3.1</a> · <a href="./PRIVACIDADE.md">Dados e privacidade</a></p>
       <p>API REST completa para controle financeiro pessoal: autenticação JWT, CRUDs de categorias, fontes/destinos e lançamentos com parcelamento no cartão, três relatórios (por categoria, por fonte/destino, faturas futuras) e rota de saúde financeira (desafio).</p>
       <h2>Visão geral</h2>
       <p>A API foi desenvolvida com as seguintes características:</p>
@@ -818,14 +819,14 @@ set -a; . ./.env; set +a   # carrega JWT_SECRET (usado no item 5)</code></pre>
   -H 'Content-Type: application/json' \
   -d '{"nome":"Outro","email":"ANA@EMAIL.COM","cpf":"86429753182","senha":"Demo@1234"}'
 # Esperado: HTTP 409 {"erro":"Conflito.","campos":{"email":"E-mail já cadastrado."}}
-# Normalização: trim + toLowerCase antes de gravar/buscar (routes/auth.js)</code></pre>
+# Normalização: trim + toLowerCase antes de gravar/buscar (routes/auth/cadastro.js)</code></pre>
 
       <h3>2. Cadastrar o mesmo CPF com e sem pontuação → 409</h3>
       <pre><code>curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \
   -H 'Content-Type: application/json' \
   -d '{"nome":"Outro","email":"outro2@email.com","cpf":"529.982.247-25","senha":"Demo@1234"}'
 # Esperado: HTTP 409 {"erro":"Conflito.","campos":{"cpf":"CPF já cadastrado."}}
-# Normalização: remove tudo que não é dígito (routes/auth.js)</code></pre>
+# Normalização: remove tudo que não é dígito (routes/auth/cadastro.js)</code></pre>
 
       <h3>3. O banco impede duplicatas (mesmo sem SELECT prévio)</h3>
       <pre><code>npm run db:shell
@@ -922,7 +923,7 @@ curl -s http://localhost:3000/health
             <td>1</td>
             <td>Cadastro com validações no servidor (campos, e-mail, CPF com dígitos verificadores, senha) e transação com categorias/fonte padrão</td>
             <td>6</td>
-            <td><code>routes/auth.js</code>, <code>utils/cpf.js</code>, <code>models/Usuario.js</code> (transação); <code>npm test</code>; checklist <a href="#checklist">1–2</a></td>
+            <td><code>routes/auth/cadastro.js</code>, <code>utils/cpf.js</code>, <code>models/Usuario.js</code> (transação); <code>npm test</code>; checklist <a href="#checklist">1–2</a></td>
           </tr>
           <tr>
             <td>2</td>
@@ -934,7 +935,7 @@ curl -s http://localhost:3000/health
             <td>3</td>
             <td>Senha com bcrypt, login com JWT e expiração, chave secreta no <code>.env</code></td>
             <td>7</td>
-            <td><code>routes/auth.js</code> (bcrypt 39, JWT 72–76), <code>middleware/auth.js</code>; <code>POST /auth/login</code></td>
+            <td><code>routes/auth/login.js</code>, <code>middleware/auth.js</code>; <code>POST /auth/login</code></td>
           </tr>
           <tr>
             <td>4</td>
@@ -947,19 +948,19 @@ curl -s http://localhost:3000/health
             <td>5</td>
             <td>CRUD de categorias e de fontes/destinos com as regras de tipo, cartão, duplicidade e exclusão</td>
             <td>8</td>
-            <td><code>routes/categorias.js</code>, <code>routes/fontesDestinos.js</code>, <code>models/</code></td>
+            <td><code>routes/categorias/</code>, <code>routes/fontesDestinos/</code>, <code>models/</code></td>
           </tr>
           <tr>
             <td>6</td>
             <td>CRUD de lançamentos com validações (valor, data, compatibilidade de tipo, posse da categoria e da fonte/destino)</td>
             <td>9</td>
-            <td><code>routes/lancamentos.js</code>; checklist <a href="#checklist">7</a></td>
+            <td><code>routes/lancamentos/criar.js</code>; checklist <a href="#checklist">7</a></td>
           </tr>
           <tr>
             <td>7</td>
             <td>Filtros por query parameters, paginação e resumo (entradas, saídas e saldo)</td>
             <td>4</td>
-            <td><code>routes/lancamentos.js</code> (GET), <code>models/Lancamento.js</code> (listar)</td>
+            <td><code>routes/lancamentos/listar.js</code>, <code>models/Lancamento.js</code> (listar)</td>
           </tr>
           <tr>
             <td>8</td>
@@ -972,13 +973,13 @@ curl -s http://localhost:3000/health
             <td>9</td>
             <td>Relatório por categoria com <code>SUM/GROUP BY</code>, percentuais e comparação com o período anterior</td>
             <td>7</td>
-            <td><code>routes/relatorios.js</code>, <code>models/Relatorio.js</code>, <code>utils/datas.js</code> (período anterior)</td>
+            <td><code>routes/relatorios/categorias.js</code>, <code>models/Relatorio.js</code>, <code>utils/datas.js</code> (período anterior)</td>
           </tr>
           <tr>
             <td>10</td>
             <td>Relatório por fonte/destino (entradas, saídas e saldo das contas)</td>
             <td>5</td>
-            <td><code>routes/relatorios.js</code>, <code>models/Relatorio.js</code></td>
+            <td><code>routes/relatorios/fontes-destinos.js</code>, <code>models/Relatorio.js</code></td>
           </tr>
           <tr>
             <td>11</td>
@@ -1036,7 +1037,7 @@ curl -s http://localhost:3000/health
             <td>+</td>
             <td>Pelo menos 3 indicadores, uma projeção mês a mês e dicas geradas a partir dos dados</td>
             <td>10</td>
-            <td><code>routes/saudeFinanceira.js</code>, <code>utils/saude.js</code>, <code>models/Saude.js</code>; <code>curl "$BASE/saude-financeira" -H "Authorization: Bearer $TOKEN"</code>; <code>npm test</code></td>
+            <td><code>routes/saudeFinanceira/</code>, <code>utils/saude.js</code>, <code>models/Saude.js</code>; <code>curl "$BASE/saude-financeira" -H "Authorization: Bearer $TOKEN"</code>; <code>npm test</code></td>
           </tr>
         </tbody>
       </table>
@@ -2184,21 +2185,31 @@ curl -s http://localhost:3000/health
 
     var GH_FILES = {
       'routes/auth.js': 'tree/main/routes/auth',
+      'routes/auth/cadastro.js': 'blob/main/routes/auth/cadastro.js',
+      'routes/auth/login.js': 'blob/main/routes/auth/login.js',
+      'routes/auth/': 'tree/main/routes/auth',
       'utils/cpf.js': 'blob/main/utils/cpf.js',
       'models/Usuario.js': 'blob/main/models/Usuario.js',
       'database/schema.sql': 'blob/main/database/schema.sql',
       'middleware/auth.js': 'blob/main/middleware/auth.js',
       'server.js': 'blob/main/server.js',
       'routes/categorias.js': 'tree/main/routes/categorias',
+      'routes/categorias/': 'tree/main/routes/categorias',
       'routes/fontesDestinos.js': 'tree/main/routes/fontesDestinos',
+      'routes/fontesDestinos/': 'tree/main/routes/fontesDestinos',
       'routes/lancamentos.js': 'tree/main/routes/lancamentos',
+      'routes/lancamentos/criar.js': 'blob/main/routes/lancamentos/criar.js',
+      'routes/lancamentos/listar.js': 'blob/main/routes/lancamentos/listar.js',
       'models/Lancamento.js': 'blob/main/models/Lancamento.js',
       'utils/parcelas.js': 'blob/main/utils/parcelas.js',
       'routes/relatorios.js': 'tree/main/routes/relatorios',
+      'routes/relatorios/categorias.js': 'blob/main/routes/relatorios/categorias.js',
+      'routes/relatorios/fontes-destinos.js': 'blob/main/routes/relatorios/fontes-destinos.js',
       'models/Relatorio.js': 'blob/main/models/Relatorio.js',
       'utils/datas.js': 'blob/main/utils/datas.js',
       'utils/faturas.js': 'blob/main/utils/faturas.js',
       'routes/saudeFinanceira.js': 'tree/main/routes/saudeFinanceira',
+      'routes/saudeFinanceira/': 'tree/main/routes/saudeFinanceira',
       'utils/saude.js': 'blob/main/utils/saude.js',
       'models/Saude.js': 'blob/main/models/Saude.js',
       'package.json': 'blob/main/package.json',

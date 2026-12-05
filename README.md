@@ -214,7 +214,7 @@ trabalho-backend/
 │   ├── csv.js            # Parser CSV sem dependências
 │   ├── xlsx.js           # Leitura/escrita de .xlsx (ZIP + SpreadsheetML) sem dependências
 │   ├── importacaoLancamentos.js # Modelo e validação da importação por linha/célula
-│   └── saude.js          # 12 indicadores + projeção + dicas
+│   ├── saude.js          # 12 indicadores + projeção + dicas
 │   ├── asyncRouter.js    # Encaminha erros async ao error handler
 │   └── logger.js         # Logs sem payloads de dados pessoais
 ├── database/
