@@ -3,15 +3,23 @@ const path = require('node:path');
 const pool = require('./connection');
 
 const migrationsPath = path.join(__dirname, 'migrations');
-const baselineTables = ['usuarios', 'categorias', 'fontes_destinos', 'lancamentos'];
+const baselineColumns = {
+  usuarios: ['id', 'nome', 'email', 'cpf', 'senha_hash', 'criado_em'],
+  categorias: ['id', 'usuario_id', 'nome', 'tipo', 'classificacao'],
+  fontes_destinos: ['id', 'usuario_id', 'nome', 'tipo', 'dia_fechamento', 'dia_vencimento', 'limite', 'reserva'],
+  lancamentos: ['id', 'usuario_id', 'tipo', 'descricao', 'valor', 'data', 'categoria_id', 'fonte_destino_id', 'parcela_atual', 'total_parcelas', 'grupo_parcelamento', 'criado_em']
+};
+const baselineTables = Object.keys(baselineColumns);
 
 async function listarTabelasDaAplicacao() {
   const [rows] = await pool.query(
-    `SELECT TABLE_NAME AS nome FROM information_schema.tables
+    `SELECT TABLE_NAME AS tabela, COLUMN_NAME AS coluna FROM information_schema.columns
      WHERE table_schema = DATABASE() AND TABLE_NAME IN (?)`,
     [baselineTables]
   );
-  return new Set(rows.map(row => row.nome));
+  const tabelas = new Map(baselineTables.map(table => [table, new Set()]));
+  for (const row of rows) tabelas.get(row.tabela)?.add(row.coluna);
+  return tabelas;
 }
 
 async function executarSql(sql) {
@@ -35,16 +43,20 @@ async function migrar() {
   const applied = new Set(appliedRows.map(row => row.version));
 
   if (!applied.size) {
+    if (!files.length) throw new Error('Nenhum arquivo de migração foi encontrado.');
     const tables = await listarTabelasDaAplicacao();
-    const existente = baselineTables.filter(table => tables.has(table));
+    const existente = baselineTables.filter(table => tables.get(table).size > 0);
     const inicial = files[0];
 
-    if (existente.length === baselineTables.length) {
+    const baselineCompleto = baselineTables.every(table =>
+      baselineColumns[table].every(column => tables.get(table).has(column))
+    );
+    if (baselineCompleto) {
       await pool.execute('INSERT INTO schema_migrations (version) VALUES (?)', [inicial]);
       applied.add(inicial);
       process.stdout.write(JSON.stringify({ level: 'info', event: 'migration_baseline_adopted', version: inicial }) + '\n');
     } else if (existente.length > 0) {
-      throw new Error(`Banco parcialmente inicializado (${existente.join(', ')}). Faça backup e restaure o schema antes de migrar.`);
+      throw new Error(`Banco parcialmente inicializado ou incompatível (${existente.join(', ')}). Faça backup e restaure o schema antes de migrar.`);
     }
   }
 
