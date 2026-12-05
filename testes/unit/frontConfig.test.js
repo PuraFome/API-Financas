@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { resolverApiBase, PROD_API_BASE } = require('../../docs/demo/config');
 
 test('resolvedor usa a API local para hosts de desenvolvimento', () => {
@@ -22,4 +24,14 @@ test('resolvedor usa a URL HTTPS configurada para hosts públicos', () => {
 
 test('resolvedor mantém fallback local para abertura por arquivo', () => {
   assert.equal(resolverApiBase('', '', 'file:'), 'http://localhost:3000');
+});
+
+test('marca tabs, tabpanels e ordem dos scripts preserva semântica acessível', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../../docs/demo/index.html'), 'utf8');
+  const tabList = html.match(/<div class="tab-list" role="tablist"[^>]*>([\s\S]*?)<\/div>/);
+  assert.ok(tabList, 'tablist deve agrupar exclusivamente as abas');
+  assert.equal((tabList[1].match(/role="tab"/g) || []).length, 6);
+  assert.equal(tabList[1].includes('btn-tema'), false);
+  assert.equal((html.match(/role="tabpanel"[^>]*tabindex="0"/g) || []).length, 6);
+  assert.ok(html.indexOf('src="tabNavigation.js"') < html.indexOf('src="app.js"'));
 });

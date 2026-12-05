@@ -2538,6 +2538,15 @@ function init() {
         showTab(name);
       }
     });
+    btn.addEventListener("keydown", event => {
+      const tabs = Array.from(document.querySelectorAll(".tabs button[role=\"tab\"]"));
+      const index = tabs.indexOf(event.currentTarget);
+      const nextIndex = window.proximoIndiceAba(tabs, index, event.key);
+      if (nextIndex !== -1) {
+        event.preventDefault();
+        tabs[nextIndex].focus();
+      }
+    });
   });
 
   iniciarTema();

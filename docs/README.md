@@ -45,6 +45,7 @@ docs/
     ├── index.html      # Shell HTML com abas (Login, Lançamentos, Fontes/Destinos, Categorias, Relatórios, Saúde Financeira)
     ├── styles.css      # Estilos da aplicação
     ├── config.js       # Resolve a base da API (local x produção)
+    ├── tabNavigation.js # Navegação por teclado nas abas
     └── app.js          # Auth, lançamentos, categorias, relatórios e saúde (scripts clássicos)
 ```
 

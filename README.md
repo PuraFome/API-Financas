@@ -245,11 +245,13 @@ trabalho-backend/
 │   ├── openapi.yaml      # Contrato OpenAPI 3.1
 │   ├── PRIVACIDADE.md    # Dados tratados, controles e limites do projeto
 │   ├── QUALIDADE.md      # Critérios baseados na ISO/IEC 25010
+│   ├── SEGURANCA.md     # Modelo de ameaças e riscos residuais
 │   ├── .nojekyll         # Desativa Jekyll no GitHub Pages
 │   └── demo/             # Demonstração ao vivo (app financeira)
 │       ├── index.html    # Shell HTML com abas (Login, Lançamentos, Fontes/Destinos, Categorias, Relatórios, Saúde Financeira)
 │       ├── styles.css    # Estilos da aplicação
 │       ├── config.js     # Resolve a base da API (local x produção)
+│       ├── tabNavigation.js # Navegação por teclado acessível para abas
 │       └── app.js        # Auth, lançamentos, categorias, relatórios e saúde (scripts clássicos)
 ├── tools/
 │   └── serve-front.mjs   # Servidor estático Node puro (porta 4200)

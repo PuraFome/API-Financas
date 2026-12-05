@@ -9,7 +9,7 @@ Este projeto usa a **ISO/IEC 25010:2023** como modelo para organizar critérios 
 | Segurança | JWT HS256, verificação da conta por requisição, Argon2id para senhas novas, migração transparente de bcrypt legado, limites de autenticação, cabeçalhos, execução Docker sem root e `npm audit` na CI; modelo de ameaças em [`SEGURANCA.md`](SEGURANCA.md) | Gestão de segredo/TLS no deployment e armazenamento compartilhado do rate limit se houver múltiplas instâncias |
 | Eficiência de desempenho | Paginação, limites de corpo e limite configurável do pool | Definir metas de latência e carga e medir com ambiente e dados representativos antes de expor a usuários reais |
 | Compatibilidade | Node.js 20+, MySQL 8+, OpenAPI 3.1, execução Docker | CI instala pelo lockfile e executa testes unitários e integração com MySQL |
-| Capacidade de interação | Respostas JSON de erro consistentes, documentação e demonstração; smoke automatizado valida a configuração de base URL e fluxos principais de leitura/criação/limpeza | Revisar acessibilidade com leitores de tela e teclado e oferecer linguagem clara nos fluxos de exportação/exclusão |
+| Capacidade de interação | Respostas JSON de erro consistentes, documentação e demonstração; smoke automatizado valida a configuração de base URL e fluxos principais; abas seguem navegação por teclado do WAI-ARIA APG | Validar com leitores de tela e oferecer linguagem clara nos fluxos de exportação/exclusão |
 | Manutenibilidade | Cada endpoint tem módulo próprio com dependências focadas; autenticação, lançamentos e importação em serviços; validação de cartão compartilhada; esquema acompanhado por migrações; `app.js` separado do bootstrap | Manter testes de regressão e reduzir duplicação nas regras de cadastro |
 | Flexibilidade | Configuração validada por ambiente e Compose separado para desenvolvimento | Documentar configuração suportada por provedor e evitar segredo ou dado de demonstração em produção |
 | Segurança operacional | Healthcheck, encerramento gracioso e logs sem corpo ou mensagem de erro potencialmente sensível | Definir backup/restauração, retenção, monitoramento e resposta a incidentes para o ambiente escolhido |
@@ -26,3 +26,5 @@ Este projeto usa a **ISO/IEC 25010:2023** como modelo para organizar critérios 
 Referência: [ISO/IEC 25010:2023 — Product quality model](https://www.iso.org/standard/78176.html).
 
 Para armazenamento de senhas, Argon2id usa os parâmetros mínimos recomendados pela [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) (19 MiB, 2 iterações, paralelismo 1). Hashes bcrypt são aceitos somente como legado e atualizados ao autenticar com sucesso.
+
+A navegação de teclado das abas segue o [WAI-ARIA APG Tabs Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/); leitores de tela ainda precisam de validação manual antes de uma alegação de acessibilidade mais ampla.
