@@ -1,12 +1,8 @@
 const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const logger = require('../../utils/logger');
-const config = require('../../config');
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const { cpfValido } = require('../../utils/cpf');
-const Usuario = require('../../models/Usuario');
-const protegerRota = require('../../middleware/auth');
+const authService = require('../../services/authService');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -41,9 +37,7 @@ router.post('/cadastro', async (req, res) => {
   // [Critério 2] Normalização antes de gravar/buscar; UNIQUE do banco -> 409 indicando o campo.
   // Normalização
   try {
-    // [Critério 3] Senha com bcrypt; login com JWT HS256 (expira em 1h), segredo no .env.
-    const senhaHash = await bcrypt.hash(senha, config.bcryptRounds);
-    const usuario = await Usuario.cadastrar({ nome: nomeNorm, email: emailNorm, cpf: cpfNorm, senhaHash });
+    const usuario = await authService.cadastrar({ nome: nomeNorm, email: emailNorm, cpf: cpfNorm, senha });
     return res.status(201).json(usuario);
   } catch (e) {
     if (e.code === 'ER_DUP_ENTRY') {
