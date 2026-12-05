@@ -1,4 +1,5 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
 const Categoria = require('../../models/Categoria');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];

@@ -1,4 +1,6 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
+const logger = require('../../utils/logger');
 const Saude = require('../../models/Saude');
 const { hojeUTC, deslocarMes, somarDias } = require('../../utils/datas');
 const {
@@ -106,7 +108,7 @@ router.get('/', async (req, res) => {
       dicas
     });
   } catch (erro) {
-    console.error(erro);
+    logger.error(erro, req);
     res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
 });

@@ -1,4 +1,6 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
+const logger = require('../../utils/logger');
 const FonteDestino = require('../../models/FonteDestino');
 
 const TIPOS_VALIDOS = ['renda', 'conta', 'cartao_credito'];
@@ -115,7 +117,7 @@ router.put('/:id', async (req, res) => {
     if (e.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ erro: 'Fonte/destino já cadastrado.', campos: { nome: 'Já existe uma fonte/destino com este nome.' } });
     }
-    console.error(e);
+    logger.error(e, req);
     return res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
 });

@@ -1,4 +1,7 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
+const logger = require('../../utils/logger');
+const config = require('../../config');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { cpfValido } = require('../../utils/cpf');
@@ -27,7 +30,7 @@ router.post('/cadastro', async (req, res) => {
   if (!cpfNorm || !cpfValido(cpfNorm)) {
     campos.cpf = 'CPF inválido.';
   }
-  if (!senha || senha.length < 8 || !/[A-Za-z]/.test(senha) || !/[0-9]/.test(senha)) {
+  if (typeof senha !== 'string' || senha.length < 8 || !/[A-Za-z]/.test(senha) || !/[0-9]/.test(senha)) {
     campos.senha = 'Senha deve ter pelo menos 8 caracteres, com letra e número.';
   }
 
@@ -39,15 +42,16 @@ router.post('/cadastro', async (req, res) => {
   // Normalização
   try {
     // [Critério 3] Senha com bcrypt; login com JWT HS256 (expira em 1h), segredo no .env.
-    const senhaHash = await bcrypt.hash(senha, Number(process.env.BCRYPT_ROUNDS || 10));
+    const senhaHash = await bcrypt.hash(senha, config.bcryptRounds);
     const usuario = await Usuario.cadastrar({ nome: nomeNorm, email: emailNorm, cpf: cpfNorm, senhaHash });
     return res.status(201).json(usuario);
   } catch (e) {
     if (e.code === 'ER_DUP_ENTRY') {
-      const campo = e.sqlMessage.includes('uq_usuarios_cpf') ? 'cpf' : 'email';
+      const mensagemSql = typeof e.sqlMessage === 'string' ? e.sqlMessage : '';
+      const campo = mensagemSql.includes('uq_usuarios_cpf') ? 'cpf' : 'email';
       return res.status(409).json({ erro: 'Conflito.', campos: { [campo]: `${campo === 'cpf' ? 'CPF' : 'E-mail'} já cadastrado.` } });
     }
-    console.error(e);
+    logger.error(e, req);
     return res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
 });

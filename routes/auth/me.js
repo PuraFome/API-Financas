@@ -1,4 +1,6 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
+const logger = require('../../utils/logger');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { cpfValido } = require('../../utils/cpf');
@@ -17,7 +19,7 @@ router.get('/me', protegerRota, async (req, res) => {
     }
     return res.status(200).json(usuario);
   } catch (e) {
-    console.error(e);
+    logger.error(e, req);
     return res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
 });

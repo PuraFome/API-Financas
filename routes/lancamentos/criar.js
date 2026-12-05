@@ -1,4 +1,6 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
+const logger = require('../../utils/logger');
 const Lancamento = require('../../models/Lancamento');
 const Categoria = require('../../models/Categoria');
 const FonteDestino = require('../../models/FonteDestino');
@@ -127,7 +129,7 @@ router.post('/', async (req, res) => {
     if (e.code === 'ER_NO_REFERENCED_ROW_2' || e.code === 'ER_NO_REFERENCED_ROW') {
       return res.status(404).json({ erro: 'Categoria ou fonte/destino não encontrado.' });
     }
-    console.error(e);
+    logger.error(e, req);
     return res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
 });

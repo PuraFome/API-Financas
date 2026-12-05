@@ -1,4 +1,6 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
+const logger = require('../../utils/logger');
 const Lancamento = require('../../models/Lancamento');
 const Categoria = require('../../models/Categoria');
 const FonteDestino = require('../../models/FonteDestino');
@@ -71,7 +73,7 @@ router.get('/exportar', async (req, res) => {
     res.setHeader('Content-Disposition', 'attachment; filename="lancamentos.xlsx"');
     return res.send(buffer);
   } catch (e) {
-    console.error(e);
+    logger.error(e, req);
     return res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
 });

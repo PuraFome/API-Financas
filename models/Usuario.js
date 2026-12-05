@@ -65,7 +65,7 @@ class Usuario {
 
   async buscarPorId(id) {
     const [rows] = await pool.query(
-      'SELECT id, nome, email, cpf, criado_em FROM usuarios WHERE id = ?',
+      'SELECT id, nome, email, criado_em FROM usuarios WHERE id = ?',
       [id]
     );
     return rows[0];

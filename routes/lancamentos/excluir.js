@@ -1,4 +1,5 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
 const Lancamento = require('../../models/Lancamento');
 const Categoria = require('../../models/Categoria');
 const FonteDestino = require('../../models/FonteDestino');

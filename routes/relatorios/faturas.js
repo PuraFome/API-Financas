@@ -1,4 +1,6 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
+const logger = require('../../utils/logger');
 const Relatorio = require('../../models/Relatorio');
 const { ehDataValida, periodoAnterior } = require('../../utils/datas');
 
@@ -22,7 +24,7 @@ router.get('/faturas', async (req, res) => {
     const relatorio = await Relatorio.faturas(usuarioId, mesesNum, cartaoIdNum);
     res.json(relatorio);
   } catch (e) {
-    console.error(e);
+    logger.error(e, req);
     res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
 });

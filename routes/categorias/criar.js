@@ -1,4 +1,6 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
+const logger = require('../../utils/logger');
 const Categoria = require('../../models/Categoria');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];
@@ -49,7 +51,7 @@ router.post('/', async (req, res) => {
     if (e.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ erro: 'Categoria já cadastrada.', campos: { nome: 'Já existe uma categoria com este nome e tipo.' } });
     }
-    console.error(e);
+    logger.error(e, req);
     return res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
 });

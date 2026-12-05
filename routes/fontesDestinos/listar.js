@@ -1,4 +1,5 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
 const FonteDestino = require('../../models/FonteDestino');
 
 const TIPOS_VALIDOS = ['renda', 'conta', 'cartao_credito'];

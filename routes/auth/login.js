@@ -1,4 +1,6 @@
-const router = require('express').Router();
+const createAsyncRouter = require('../../utils/asyncRouter');
+const router = createAsyncRouter();
+const logger = require('../../utils/logger');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { cpfValido } = require('../../utils/cpf');
@@ -11,7 +13,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 router.post('/login', async (req, res) => {
   const { email, senha } = req.body || {};
-  if (!email || !senha) {
+  if (typeof email !== 'string' || typeof senha !== 'string' || !email.trim() || !senha) {
     return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
   }
 
@@ -29,7 +31,7 @@ router.post('/login', async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: usuario.id, nome: usuario.nome, email: usuario.email },
+      { id: usuario.id },
       process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );
@@ -39,7 +41,7 @@ router.post('/login', async (req, res) => {
       usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email }
     });
   } catch (e) {
-    console.error(e);
+    logger.error(e, req);
     return res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
 });
