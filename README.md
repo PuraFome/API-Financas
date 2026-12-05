@@ -135,6 +135,7 @@ curl -s http://localhost:3000/health
 | `npm run dev` | Desenvolvimento (`nodemon server.js`, hot reload) |
 | `npm test` | Testes unitários (`node --test testes/unit`) |
 | `npm run test:integration` | Checklist HTTP ponta a ponta (`testes/integracao`, API + MySQL em execução) |
+| `npm run test:front-smoke` | Smoke da demonstração contra a API e o seed de teste em execução |
 | `npm run db:migrate` | Aplica migrações pendentes e registra a versão do esquema |
 | `npm run docker:up` | `docker compose up -d --build` |
 | `npm run docker:down` | `docker compose down` |

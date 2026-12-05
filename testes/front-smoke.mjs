@@ -11,7 +11,7 @@
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { resolverApiBase } = require('../docs/config.js');
+const { resolverApiBase } = require('../docs/demo/config.js');
 
 const API_BASE = (process.env.API_BASE || 'http://localhost:3000').replace(/\/+$/, '');
 

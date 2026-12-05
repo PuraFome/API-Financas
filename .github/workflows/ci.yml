@@ -65,6 +65,8 @@ jobs:
           exit 1
       - name: Executar testes de integração
         run: npm run test:integration
+      - name: Executar smoke do frontend contra a API de teste
+        run: npm run test:front-smoke
       - name: Encerrar serviços
         if: always()
         run: docker compose down

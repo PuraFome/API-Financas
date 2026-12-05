@@ -24,6 +24,7 @@
     "dev": "nodemon server.js",
     "test": "node --test testes/unit/*.test.js",
     "test:integration": "node --test testes/integracao/*.test.js",
+    "test:front-smoke": "node testes/front-smoke.mjs",
     "db:migrate": "node database/migrate.js",
     "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose down",
