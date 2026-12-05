@@ -115,6 +115,22 @@ test('updating a category with the same values remains a successful PUT', async 
   assert.equal(atualizada.body.nome, categoria.nome);
 });
 
+test('updating a source with the same name remains a successful PUT', async () => {
+  const token = await login('ana@email.com', 'Ana@1234');
+  const lista = await request('/fontes-destinos', { headers: authHeaders(token) });
+  assert.equal(lista.status, 200);
+  const fonte = lista.body[0];
+  assert.ok(fonte);
+
+  const atualizada = await request(`/fontes-destinos/${fonte.id}`, {
+    method: 'PUT',
+    headers: authHeaders(token),
+    body: JSON.stringify({ nome: fonte.nome })
+  });
+  assert.equal(atualizada.status, 200);
+  assert.equal(atualizada.body.nome, fonte.nome);
+});
+
 test('MySQL UNIQUE constraint rejects duplicate email directly', async () => {
   await assert.rejects(
     pool.query(
