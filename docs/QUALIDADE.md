@@ -1,0 +1,26 @@
+# Metas de qualidade do MVP
+
+Este projeto usa a **ISO/IEC 25010:2023** como modelo para organizar critérios de qualidade do produto. Esta matriz é uma referência de engenharia e não declara certificação nem conformidade auditada.
+
+| Característica | Evidência atual | Critério de aceite para a próxima entrega |
+|---|---|---|
+| Adequação funcional | CRUD, relatórios, importação/exportação e indicadores | Rotas e regras documentadas no [contrato OpenAPI](openapi.yaml); operações de cada conta permanecem isoladas |
+| Confiabilidade | Transações em cadastro, parcelas e exclusão de conta; encaminhamento comum de erros assíncronos; pool com fila limitada | Testes de integração cobrem fluxos felizes, falhas de banco e rollback antes de release |
+| Segurança | JWT HS256, verificação da conta por requisição, bcrypt, limites de autenticação, cabeçalhos e execução Docker sem root | Revisão de ameaça, gestão de segredo/TLS no deployment, varredura de dependências e armazenamento compartilhado do rate limit se houver múltiplas instâncias |
+| Eficiência de desempenho | Paginação, limites de corpo e limite configurável do pool | Definir metas de latência e carga e medir com ambiente e dados representativos antes de expor a usuários reais |
+| Compatibilidade | Node.js 20+, MySQL 8+, OpenAPI 3.1, execução Docker | CI instala pelo lockfile e executa testes unitários; incluir integração com MySQL no pipeline de release |
+| Capacidade de interação | Respostas JSON de erro consistentes, documentação e demonstração | Rever acessibilidade e segurança do frontend e oferecer linguagem clara nos fluxos de exportação/exclusão |
+| Manutenibilidade | Cada endpoint tem módulo próprio; `app.js` separado do bootstrap; configuração central | Extrair casos de uso e validação compartilhada para serviços, versionar migrações e manter testes de regressão |
+| Flexibilidade | Configuração validada por ambiente e Compose separado para desenvolvimento | Documentar configuração suportada por provedor e evitar segredo ou dado de demonstração em produção |
+| Segurança operacional | Healthcheck, encerramento gracioso e logs sem corpo ou mensagem de erro potencialmente sensível | Definir backup/restauração, retenção, monitoramento e resposta a incidentes para o ambiente escolhido |
+
+## Limites atuais
+
+- A suíte não foi executada nesta etapa; a CI executará os testes unitários em pull requests e pushes para `main`.
+- A CI ainda não sobe MySQL para executar testes de integração.
+- O rate limit é local ao processo; não deve ser usado atrás de múltiplas instâncias sem um armazenamento compartilhado.
+- O token continua no `localStorage` da demonstração estática; a documentação registra o risco de XSS.
+- O cadastro continua coletando CPF por compatibilidade com os requisitos existentes. A finalidade precisa ser confirmada antes de aceitar dados reais; se não houver necessidade demonstrável, planejar migração e remoção.
+- Bases legais, controlador/operador, fornecedores, transferências internacionais, prazos de retenção e procedimento de incidentes precisam ser definidos para cada deployment. Consulte [`PRIVACIDADE.md`](PRIVACIDADE.md).
+
+Referência: [ISO/IEC 25010:2023 — Product quality model](https://www.iso.org/standard/78176.html).

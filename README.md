@@ -150,11 +150,13 @@ Copie de `.env.example` e preencha. **Nunca commite o `.env` real.**
 | `DB_PASSWORD` | Senha do banco | `troque_esta_senha` |
 | `DB_ROOT_PASSWORD` | Senha root (Docker) | `troque_esta_senha_root` |
 | `DB_NAME` | Nome do banco | `api_financas` |
+| `DB_CONNECTION_LIMIT` | Limite de conexões simultâneas do pool (1–20) | `4` |
+| `TRUST_PROXY_HOPS` | Número de proxies confiáveis à frente da API (0–5) | `0` |
 | `JWT_SECRET` | Segredo HS256 (32+ chars) | `frase_longa_e_dificil_de_adivinhar_com_32_ou_mais_caracteres` |
 | `BCRYPT_ROUNDS` | Cost do bcrypt | `10` |
 | `CORS_ORIGIN` | Origens permitidas (CSV). **Em produção (Render)** deve ser `https://SEU_USUARIO.github.io`. **Regra:** o Origin header tem apenas `scheme://host` (sem path), então `https://user.github.io/repo` **não** corresponde. Em desenvolvimento local: `http://localhost:4200,https://SEU_USUARIO.github.io` |
 
-O serviço valida `JWT_SECRET` (32 caracteres ou mais), `BCRYPT_ROUNDS` (10–15), `PORT` e `DB_CONNECTION_LIMIT` ao iniciar. O exemplo de CORS não permite a origem opaca `null`.
+O serviço valida `JWT_SECRET` (32 caracteres ou mais), `BCRYPT_ROUNDS` (10–15), `PORT`, `DB_CONNECTION_LIMIT` e `TRUST_PROXY_HOPS` ao iniciar. Mantenha `TRUST_PROXY_HOPS=0` a menos que conheça a topologia do proxy confiável do deployment. O exemplo de CORS não permite a origem opaca `null`.
 
 > **Por que `JWT_SECRET` no `.env`?** Segurança: nunca hardcode secrets. O middleware `express-jwt` falha rápido se ausente.
 > **Em produção:** `PORT`, `DB_*`, e `JWT_SECRET` vêm do ambiente (Render). `CORS_ORIGIN` deve ser `https://SEU_USUARIO.github.io` (o host `<user>.github.io`, sem o nome do repositório).
@@ -219,7 +221,6 @@ trabalho-backend/
 │   ├── connection.js     # Pool mysql2/promise (UTC, dateStrings)
 │   ├── schema.sql        # 4 tabelas, FKs, UNIQUE/CHECK nomeados
 │   └── seed.sql          # 2 usuários + 3 meses + 10× parcelado
-├── docs/openapi.yaml     # Contrato OpenAPI 3.1
 ├── testes/
 │   ├── unit/             # node:test (CPF, datas, parcelas, faturas, saúde, importação, xlsx)
 │   └── requisicoes.md    # Roteiro curl TODAS as rotas (A–L)
@@ -233,6 +234,7 @@ trabalho-backend/
 │   ├── README.md         # Documentação do site (docs + demo)
 │   ├── openapi.yaml      # Contrato OpenAPI 3.1
 │   ├── PRIVACIDADE.md    # Dados tratados, controles e limites do projeto
+│   ├── QUALIDADE.md      # Critérios baseados na ISO/IEC 25010
 │   ├── .nojekyll         # Desativa Jekyll no GitHub Pages
 │   └── demo/             # Demonstração ao vivo (app financeira)
 │       ├── index.html    # Shell HTML com abas (Login, Lançamentos, Fontes/Destinos, Categorias, Relatórios, Saúde Financeira)
@@ -327,7 +329,7 @@ Rota **pública** de infraestrutura: usada pelo Docker (`healthcheck`) e por bal
 
 ## Privacidade e contrato da API
 
-Os dados tratados, controles implementados e decisões necessárias antes de operar com dados reais estão em [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md). A API permite exportar os dados da conta em JSON e excluí-la com confirmação de senha. Use apenas dados fictícios na demonstração.
+Os dados tratados, controles implementados e decisões necessárias antes de operar com dados reais estão em [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md). A API permite exportar os dados da conta em JSON e excluí-la com confirmação de senha. Use apenas dados fictícios na demonstração. As metas de qualidade estão em [`docs/QUALIDADE.md`](docs/QUALIDADE.md).
 
 O contrato OpenAPI 3.1 está em [`docs/openapi.yaml`](docs/openapi.yaml). O CI executa a suíte unitária em pull requests e pushes para `main`.
 
