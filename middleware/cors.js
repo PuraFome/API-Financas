@@ -5,10 +5,10 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '')
 
 module.exports = function corsMiddleware(req, res, next) {
   const origin = req.headers.origin;
+  res.setHeader('Vary', 'Origin');
 
   if (origin && allowedOrigins.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
   }
 
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');

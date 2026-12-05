@@ -26,11 +26,17 @@ function readConfig(env = process.env) {
     throw new Error('DB_CONNECTION_LIMIT deve ser um inteiro entre 1 e 20.');
   }
 
+  const trustProxyHops = Number(env.TRUST_PROXY_HOPS || 0);
+  if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0 || trustProxyHops > 5) {
+    throw new Error('TRUST_PROXY_HOPS deve ser um inteiro entre 0 e 5.');
+  }
+
   return Object.freeze({
     nodeEnv: env.NODE_ENV || 'development',
     port,
     bcryptRounds,
-    connectionLimit
+    connectionLimit,
+    trustProxyHops
   });
 }
 

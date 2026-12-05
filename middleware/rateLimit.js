@@ -11,9 +11,10 @@ module.exports = function rateLimit({ windowMs, max, message }) {
       nextCleanup = now + Math.min(windowMs, 60_000);
     }
 
-    const address = req.socket.remoteAddress || 'unknown';
+    const address = req.ip || req.socket.remoteAddress || 'unknown';
     let bucket = buckets.get(address);
     if (!bucket || bucket.resetAt <= now) {
+      if (!bucket && buckets.size >= 5000) buckets.delete(buckets.keys().next().value);
       bucket = { count: 0, resetAt: now + windowMs };
       buckets.set(address, bucket);
     }

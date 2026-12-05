@@ -1,4 +1,4 @@
-require('./config');
+const config = require('./config');
 
 const express = require('express');
 const cors = require('./middleware/cors');
@@ -11,6 +11,7 @@ const logger = require('./utils/logger');
 const app = express();
 
 app.disable('x-powered-by');
+app.set('trust proxy', config.trustProxyHops);
 app.use(security);
 app.use(cors);
 
