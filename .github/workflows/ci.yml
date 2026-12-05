@@ -40,7 +40,17 @@ jobs:
       - name: Instalar dependências
         run: npm ci
       - name: Preparar configuração local de teste
-        run: cp .env.example .env
+        run: |
+          cp .env.example .env
+          python3 - <<'PY'
+          from pathlib import Path
+          import secrets
+
+          env_file = Path('.env')
+          lines = env_file.read_text().splitlines()
+          lines = [f'JWT_SECRET={secrets.token_hex(32)}' if line.startswith('JWT_SECRET=') else line for line in lines]
+          env_file.write_text('\n'.join(lines) + '\n')
+          PY
       - name: Iniciar MySQL e API com dados de demonstração
         run: docker compose up -d --build
       - name: Aguardar API ficar saudável

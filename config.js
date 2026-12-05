@@ -10,6 +10,9 @@ function readConfig(env = process.env) {
   if (env.JWT_SECRET.length < 32) {
     throw new Error('JWT_SECRET deve ter pelo menos 32 caracteres.');
   }
+  if (env.NODE_ENV === 'production' && env.JWT_SECRET === 'frase_longa_e_dificil_de_adivinhar_com_32_ou_mais_caracteres') {
+    throw new Error('JWT_SECRET de exemplo não pode ser usado em produção.');
+  }
 
   const port = Number(env.PORT || 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {

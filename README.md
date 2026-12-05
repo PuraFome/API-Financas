@@ -63,7 +63,9 @@ cd trabalho-backend
 
 # 2. Copie o exemplo de ambiente e edite o JWT_SECRET
 cp .env.example .env
-# EDITAR .env → defina JWT_SECRET com 32+ caracteres aleatórios
+# Gere uma chave aleatória de 64 caracteres hexadecimais para JWT_SECRET:
+openssl rand -hex 32
+# Cole o resultado no campo JWT_SECRET do .env
 
 # 3. Suba tudo (banco + API)
 docker compose up -d --build
@@ -157,10 +159,10 @@ Copie de `.env.example` e preencha. **Nunca commite o `.env` real.**
 | `DB_NAME` | Nome do banco | `api_financas` |
 | `DB_CONNECTION_LIMIT` | Limite de conexões simultâneas do pool (1–20) | `4` |
 | `TRUST_PROXY_HOPS` | Número de proxies confiáveis à frente da API (0–5) | `0` |
-| `JWT_SECRET` | Segredo HS256 (32+ chars) | `frase_longa_e_dificil_de_adivinhar_com_32_ou_mais_caracteres` |
+| `JWT_SECRET` | Segredo HS256 (gere com `openssl rand -hex 32`; não compartilhe nem versione) | Segredo aleatório local |
 | `CORS_ORIGIN` | Origens permitidas (CSV). **Em produção (Render)** deve ser `https://SEU_USUARIO.github.io`. **Regra:** o Origin header tem apenas `scheme://host` (sem path), então `https://user.github.io/repo` **não** corresponde. Em desenvolvimento local: `http://localhost:4200,https://SEU_USUARIO.github.io` |
 
-O serviço valida `JWT_SECRET` (32 caracteres ou mais), `PORT`, `DB_CONNECTION_LIMIT` e `TRUST_PROXY_HOPS` ao iniciar. Senhas novas são derivadas com Argon2id (19 MiB, 2 iterações e paralelismo 1), limitadas a 1.024 bytes; hashes bcrypt existentes são migrados após um login bem-sucedido. Antes de abrir a porta HTTP, aplica as migrações pendentes; bancos existentes com o esquema completo são adotados como baseline. Mantenha `TRUST_PROXY_HOPS=0` a menos que conheça a topologia do proxy confiável do deployment. O exemplo de CORS não permite a origem opaca `null`.
+O serviço valida `JWT_SECRET` (32 caracteres ou mais e diferente do segredo de exemplo histórico em produção), `PORT`, `DB_CONNECTION_LIMIT` e `TRUST_PROXY_HOPS` ao iniciar. Senhas novas são derivadas com Argon2id (19 MiB, 2 iterações e paralelismo 1), limitadas a 1.024 bytes; hashes bcrypt existentes são migrados após um login bem-sucedido. Antes de abrir a porta HTTP, aplica as migrações pendentes; bancos existentes com o esquema completo são adotados como baseline. Mantenha `TRUST_PROXY_HOPS=0` a menos que conheça a topologia do proxy confiável do deployment. O exemplo de CORS não permite a origem opaca `null`.
 
 > **Por que `JWT_SECRET` no `.env`?** Segurança: nunca hardcode secrets. O middleware `express-jwt` falha rápido se ausente.
 > **Em produção:** `PORT`, `DB_*`, e `JWT_SECRET` vêm do ambiente (Render). `CORS_ORIGIN` deve ser `https://SEU_USUARIO.github.io` (o host `<user>.github.io`, sem o nome do repositório).
