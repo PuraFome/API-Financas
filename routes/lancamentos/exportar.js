@@ -8,6 +8,7 @@ const { ehDataValida, hojeUTC, ultimoDiaDoMes } = require('../../utils/datas');
 const { parseCsv } = require('../../utils/csv');
 const { gerarModelo, validarLinhas, normalizarNome } = require('../../utils/importacaoLancamentos');
 const { gerarModeloXlsx, lerXlsx, gerarXlsxSimples } = require('../../utils/xlsx');
+const { positiveInteger } = require('../../utils/validation');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];
 
@@ -38,6 +39,14 @@ router.get('/exportar', async (req, res) => {
   if (tipo && !TIPOS_VALIDOS.includes(tipo)) {
     campos.tipo = 'Tipo deve ser entrada ou saida.';
   }
+  const categoriaIdNum = categoriaId === undefined || categoriaId === '' ? undefined : positiveInteger(categoriaId);
+  const fonteDestinoIdNum = fonteDestinoId === undefined || fonteDestinoId === '' ? undefined : positiveInteger(fonteDestinoId);
+  if (categoriaId !== undefined && categoriaId !== '' && categoriaIdNum === null) {
+    campos.categoriaId = 'categoriaId deve ser inteiro positivo.';
+  }
+  if (fonteDestinoId !== undefined && fonteDestinoId !== '' && fonteDestinoIdNum === null) {
+    campos.fonteDestinoId = 'fonteDestinoId deve ser inteiro positivo.';
+  }
 
   if (Object.keys(campos).length > 0) {
     return res.status(400).json({ erro: 'Dados inválidos.', campos });
@@ -48,8 +57,8 @@ router.get('/exportar', async (req, res) => {
       inicio,
       fim,
       tipo,
-      categoriaId: categoriaId ? parseInt(categoriaId, 10) : undefined,
-      fonteDestinoId: fonteDestinoId ? parseInt(fonteDestinoId, 10) : undefined
+      categoriaId: categoriaIdNum,
+      fonteDestinoId: fonteDestinoIdNum
     });
 
     const linhas = itens.map((item) => [

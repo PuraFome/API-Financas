@@ -1,6 +1,7 @@
 const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const Categoria = require('../../models/Categoria');
+const { positiveInteger } = require('../../utils/validation');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];
 const CLASSIFICACOES_VALIDAS = ['necessidade', 'desejo', 'poupanca'];
@@ -9,8 +10,8 @@ const CLASSIFICACOES_VALIDAS = ['necessidade', 'desejo', 'poupanca'];
 // GET /categorias
 
 router.delete('/:id', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  if (!Number.isInteger(id) || id <= 0) {
+  const id = positiveInteger(req.params.id);
+  if (id === null) {
     return res.status(400).json({ erro: 'Dados inválidos.', campos: { id: 'ID inválido.' } });
   }
 

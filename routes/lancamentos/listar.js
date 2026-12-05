@@ -7,6 +7,7 @@ const { ehDataValida, hojeUTC, ultimoDiaDoMes } = require('../../utils/datas');
 const { parseCsv } = require('../../utils/csv');
 const { gerarModelo, validarLinhas, normalizarNome } = require('../../utils/importacaoLancamentos');
 const { gerarModeloXlsx, lerXlsx, gerarXlsxSimples } = require('../../utils/xlsx');
+const { positiveInteger } = require('../../utils/validation');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];
 
@@ -44,20 +45,17 @@ router.get('/', async (req, res) => {
     campos.tipo = 'Tipo deve ser entrada ou saida.';
   }
   if (categoriaId !== undefined) {
-    const catId = parseInt(categoriaId, 10);
-    if (!Number.isInteger(catId) || catId <= 0) {
+    if (positiveInteger(categoriaId) === null) {
       campos.categoriaId = 'categoriaId deve ser inteiro positivo.';
     }
   }
   if (fonteDestinoId !== undefined) {
-    const fonteId = parseInt(fonteDestinoId, 10);
-    if (!Number.isInteger(fonteId) || fonteId <= 0) {
+    if (positiveInteger(fonteDestinoId) === null) {
       campos.fonteDestinoId = 'fonteDestinoId deve ser inteiro positivo.';
     }
   }
   if (pagina !== undefined) {
-    const pag = parseInt(pagina, 10);
-    if (!Number.isInteger(pag) || pag < 1) {
+    if (positiveInteger(pagina) === null) {
       campos.pagina = 'pagina deve ser inteiro >= 1.';
     }
   }
@@ -69,13 +67,13 @@ router.get('/', async (req, res) => {
     return res.status(400).json({ erro: 'Dados inválidos.', campos });
   }
 
-  const paginaFinal = pagina ? parseInt(pagina, 10) : 1;
+  const paginaFinal = pagina ? positiveInteger(pagina) : 1;
   const resultado = await Lancamento.listar(req.auth.id, {
     inicio: inicioFinal,
     fim: fimFinal,
     tipo,
-    categoriaId: categoriaId ? parseInt(categoriaId, 10) : undefined,
-    fonteDestinoId: fonteDestinoId ? parseInt(fonteDestinoId, 10) : undefined,
+    categoriaId: categoriaId ? positiveInteger(categoriaId) : undefined,
+    fonteDestinoId: fonteDestinoId ? positiveInteger(fonteDestinoId) : undefined,
     pagina: paginaFinal,
     grupo: grupo || undefined
   });

@@ -8,6 +8,7 @@ const { ehDataValida, hojeUTC, ultimoDiaDoMes } = require('../../utils/datas');
 const { parseCsv } = require('../../utils/csv');
 const { gerarModelo, validarLinhas, normalizarNome } = require('../../utils/importacaoLancamentos');
 const { gerarModeloXlsx, lerXlsx, gerarXlsxSimples } = require('../../utils/xlsx');
+const { positiveInteger, integerInRange, positiveMoney, isObject } = require('../../utils/validation');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];
 
@@ -23,14 +24,17 @@ function getDefaultPeriod() {
 // GET /lancamentos
 
 router.post('/', async (req, res) => {
-  const { tipo, descricao, valor, data, categoriaId, fonteDestinoId, parcelas } = req.body || {};
+  if (!isObject(req.body)) {
+    return res.status(400).json({ erro: 'Dados inválidos.', campos: { body: 'Envie um objeto JSON.' } });
+  }
+  const { tipo, descricao, valor, data, categoriaId, fonteDestinoId, parcelas } = req.body;
   const campos = {};
 
   if (!tipo || !TIPOS_VALIDOS.includes(tipo)) {
     campos.tipo = 'Tipo é obrigatório e deve ser entrada ou saida.';
   }
 
-  if (!descricao || !descricao.trim()) {
+  if (typeof descricao !== 'string' || !descricao.trim()) {
     campos.descricao = 'Descrição é obrigatória.';
   } else if (descricao.trim().length > 120) {
     campos.descricao = 'Descrição deve ter no máximo 120 caracteres.';
@@ -39,8 +43,7 @@ router.post('/', async (req, res) => {
   if (valor === undefined || valor === null || valor === '') {
     campos.valor = 'Valor é obrigatório.';
   } else {
-    const valorNum = Number(valor);
-    if (Number.isNaN(valorNum) || valorNum <= 0) {
+    if (positiveMoney(valor) === null) {
       campos.valor = 'Valor deve ser número maior que zero.';
     }
   }
@@ -52,8 +55,7 @@ router.post('/', async (req, res) => {
   if (categoriaId === undefined || categoriaId === null || categoriaId === '') {
     campos.categoriaId = 'categoriaId é obrigatório.';
   } else {
-    const catId = parseInt(categoriaId, 10);
-    if (!Number.isInteger(catId) || catId <= 0) {
+    if (positiveInteger(categoriaId) === null) {
       campos.categoriaId = 'categoriaId deve ser inteiro positivo.';
     }
   }
@@ -61,16 +63,15 @@ router.post('/', async (req, res) => {
   if (fonteDestinoId === undefined || fonteDestinoId === null || fonteDestinoId === '') {
     campos.fonteDestinoId = 'fonteDestinoId é obrigatório.';
   } else {
-    const fonteId = parseInt(fonteDestinoId, 10);
-    if (!Number.isInteger(fonteId) || fonteId <= 0) {
+    if (positiveInteger(fonteDestinoId) === null) {
       campos.fonteDestinoId = 'fonteDestinoId deve ser inteiro positivo.';
     }
   }
 
   let parcelasFinal = 1;
   if (parcelas !== undefined && parcelas !== null && parcelas !== '') {
-    const par = parseInt(parcelas, 10);
-    if (!Number.isInteger(par) || par < 1 || par > 48) {
+    const par = integerInRange(parcelas, 1, 48);
+    if (par === null) {
       campos.parcelas = 'parcelas deve ser inteiro entre 1 e 48.';
     } else {
       parcelasFinal = par;
@@ -81,7 +82,10 @@ router.post('/', async (req, res) => {
     return res.status(400).json({ erro: 'Dados inválidos.', campos });
   }
 
-  const categoria = await Categoria.buscarPorId(parseInt(categoriaId, 10), req.auth.id);
+  const categoriaIdNum = positiveInteger(categoriaId);
+  const fonteDestinoIdNum = positiveInteger(fonteDestinoId);
+  const valorNum = positiveMoney(valor);
+  const categoria = await Categoria.buscarPorId(categoriaIdNum, req.auth.id);
   if (!categoria) {
     return res.status(404).json({ erro: 'Categoria não encontrada.' });
   }
@@ -96,7 +100,7 @@ router.post('/', async (req, res) => {
     });
   }
 
-  const fonte = await FonteDestino.buscarPorId(parseInt(fonteDestinoId, 10), req.auth.id);
+  const fonte = await FonteDestino.buscarPorId(fonteDestinoIdNum, req.auth.id);
   if (!fonte) {
     return res.status(404).json({ erro: 'Fonte/destino não encontrado.' });
   }
@@ -118,10 +122,10 @@ router.post('/', async (req, res) => {
       usuarioId: req.auth.id,
       tipo,
       descricao: descricao.trim(),
-      valor: Number(valor),
+      valor: valorNum,
       data,
-      categoriaId: parseInt(categoriaId, 10),
-      fonteDestinoId: parseInt(fonteDestinoId, 10),
+      categoriaId: categoriaIdNum,
+      fonteDestinoId: fonteDestinoIdNum,
       parcelas: parcelasFinal
     });
     return res.status(201).json(resultado);

@@ -8,6 +8,7 @@ const { ehDataValida, hojeUTC, ultimoDiaDoMes } = require('../../utils/datas');
 const { parseCsv } = require('../../utils/csv');
 const { gerarModelo, validarLinhas, normalizarNome } = require('../../utils/importacaoLancamentos');
 const { gerarModeloXlsx, lerXlsx, gerarXlsxSimples } = require('../../utils/xlsx');
+const { positiveInteger, positiveMoney, isObject } = require('../../utils/validation');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];
 
@@ -23,12 +24,15 @@ function getDefaultPeriod() {
 // GET /lancamentos
 
 router.put('/:id', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  if (!Number.isInteger(id) || id <= 0) {
+  const id = positiveInteger(req.params.id);
+  if (id === null) {
     return res.status(400).json({ erro: 'Dados inválidos.', campos: { id: 'ID inválido.' } });
   }
 
-  const { tipo, descricao, valor, data, categoriaId, fonteDestinoId } = req.body || {};
+  if (!isObject(req.body)) {
+    return res.status(400).json({ erro: 'Dados inválidos.', campos: { body: 'Envie um objeto JSON.' } });
+  }
+  const { tipo, descricao, valor, data, categoriaId, fonteDestinoId } = req.body;
   const campos = {};
 
   if (tipo !== undefined && !TIPOS_VALIDOS.includes(tipo)) {
@@ -36,7 +40,7 @@ router.put('/:id', async (req, res) => {
   }
 
   if (descricao !== undefined) {
-    if (!descricao || !descricao.trim()) {
+    if (typeof descricao !== 'string' || !descricao.trim()) {
       campos.descricao = 'Descrição é obrigatória.';
     } else if (descricao.trim().length > 120) {
       campos.descricao = 'Descrição deve ter no máximo 120 caracteres.';
@@ -47,8 +51,7 @@ router.put('/:id', async (req, res) => {
     if (valor === null || valor === '') {
       campos.valor = 'Valor é obrigatório.';
     } else {
-      const valorNum = Number(valor);
-      if (Number.isNaN(valorNum) || valorNum <= 0) {
+      if (positiveMoney(valor) === null) {
         campos.valor = 'Valor deve ser número maior que zero.';
       }
     }
@@ -62,8 +65,7 @@ router.put('/:id', async (req, res) => {
     if (categoriaId === null || categoriaId === '') {
       campos.categoriaId = 'categoriaId é obrigatório.';
     } else {
-      const catId = parseInt(categoriaId, 10);
-      if (!Number.isInteger(catId) || catId <= 0) {
+      if (positiveInteger(categoriaId) === null) {
         campos.categoriaId = 'categoriaId deve ser inteiro positivo.';
       }
     }
@@ -73,8 +75,7 @@ router.put('/:id', async (req, res) => {
     if (fonteDestinoId === null || fonteDestinoId === '') {
       campos.fonteDestinoId = 'fonteDestinoId é obrigatório.';
     } else {
-      const fonteId = parseInt(fonteDestinoId, 10);
-      if (!Number.isInteger(fonteId) || fonteId <= 0) {
+      if (positiveInteger(fonteDestinoId) === null) {
         campos.fonteDestinoId = 'fonteDestinoId deve ser inteiro positivo.';
       }
     }
@@ -90,8 +91,8 @@ router.put('/:id', async (req, res) => {
   }
 
   const novoTipo = tipo !== undefined ? tipo : lancamentoAtual.tipo;
-  const novaCategoriaId = categoriaId !== undefined ? parseInt(categoriaId, 10) : lancamentoAtual.categoria.id;
-  const novaFonteId = fonteDestinoId !== undefined ? parseInt(fonteDestinoId, 10) : lancamentoAtual.fonteDestino.id;
+  const novaCategoriaId = categoriaId !== undefined ? positiveInteger(categoriaId) : lancamentoAtual.categoria.id;
+  const novaFonteId = fonteDestinoId !== undefined ? positiveInteger(fonteDestinoId) : lancamentoAtual.fonteDestino.id;
 
   const categoria = await Categoria.buscarPorId(novaCategoriaId, req.auth.id);
   if (!categoria) {
@@ -125,10 +126,10 @@ router.put('/:id', async (req, res) => {
   const payload = {};
   if (tipo !== undefined) payload.tipo = tipo;
   if (descricao !== undefined) payload.descricao = descricao.trim();
-  if (valor !== undefined) payload.valor = Number(valor);
+  if (valor !== undefined) payload.valor = positiveMoney(valor);
   if (data !== undefined) payload.data = data;
-  if (categoriaId !== undefined) payload.categoria_id = parseInt(categoriaId, 10);
-  if (fonteDestinoId !== undefined) payload.fonte_destino_id = parseInt(fonteDestinoId, 10);
+  if (categoriaId !== undefined) payload.categoria_id = positiveInteger(categoriaId);
+  if (fonteDestinoId !== undefined) payload.fonte_destino_id = positiveInteger(fonteDestinoId);
 
   if (Object.keys(payload).length === 0) {
     return res.status(400).json({ erro: 'Dados inválidos.', campos: { geral: 'Informe ao menos um campo para atualizar.' } });

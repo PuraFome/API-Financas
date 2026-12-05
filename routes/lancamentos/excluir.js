@@ -1,5 +1,6 @@
 const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
+const { positiveInteger } = require('../../utils/validation');
 const Lancamento = require('../../models/Lancamento');
 const Categoria = require('../../models/Categoria');
 const FonteDestino = require('../../models/FonteDestino');
@@ -22,8 +23,8 @@ function getDefaultPeriod() {
 // GET /lancamentos
 
 router.delete('/:id', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  if (!Number.isInteger(id) || id <= 0) {
+  const id = positiveInteger(req.params.id);
+  if (id === null) {
     return res.status(400).json({ erro: 'Dados inválidos.', campos: { id: 'ID inválido.' } });
   }
 

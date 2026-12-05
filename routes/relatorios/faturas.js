@@ -3,6 +3,7 @@ const router = createAsyncRouter();
 const logger = require('../../utils/logger');
 const Relatorio = require('../../models/Relatorio');
 const { ehDataValida, periodoAnterior } = require('../../utils/datas');
+const { positiveInteger, integerInRange } = require('../../utils/validation');
 
 // [Critérios 9-11] Relatórios: por categoria, por fonte/destino e faturas.
 
@@ -10,13 +11,13 @@ router.get('/faturas', async (req, res) => {
   const { meses, cartaoId } = req.query;
   const usuarioId = req.auth.id;
 
-  const mesesNum = meses === undefined ? 3 : Number(meses);
-  if (!Number.isInteger(mesesNum) || mesesNum < 1 || mesesNum > 12) {
+  const mesesNum = meses === undefined ? 3 : integerInRange(meses, 1, 12);
+  if (mesesNum === null) {
     return res.status(400).json({ erro: 'Dados inválidos.', campos: { meses: 'Deve ser inteiro entre 1 e 12.' } });
   }
 
-  const cartaoIdNum = cartaoId === undefined || cartaoId === '' ? undefined : parseInt(cartaoId, 10);
-  if (cartaoId !== undefined && cartaoId !== '' && (!Number.isInteger(cartaoIdNum) || cartaoIdNum <= 0)) {
+  const cartaoIdNum = cartaoId === undefined || cartaoId === '' ? undefined : positiveInteger(cartaoId);
+  if (cartaoId !== undefined && cartaoId !== '' && cartaoIdNum === null) {
     return res.status(400).json({ erro: 'Dados inválidos.', campos: { cartaoId: 'cartaoId deve ser inteiro positivo.' } });
   }
 

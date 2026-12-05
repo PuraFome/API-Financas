@@ -2,6 +2,7 @@ const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const logger = require('../../utils/logger');
 const Categoria = require('../../models/Categoria');
+const { positiveInteger, isObject } = require('../../utils/validation');
 
 const TIPOS_VALIDOS = ['entrada', 'saida'];
 const CLASSIFICACOES_VALIDAS = ['necessidade', 'desejo', 'poupanca'];
@@ -10,16 +11,19 @@ const CLASSIFICACOES_VALIDAS = ['necessidade', 'desejo', 'poupanca'];
 // GET /categorias
 
 router.put('/:id', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  if (!Number.isInteger(id) || id <= 0) {
+  const id = positiveInteger(req.params.id);
+  if (id === null) {
     return res.status(400).json({ erro: 'Dados inválidos.', campos: { id: 'ID inválido.' } });
   }
 
-  const { nome, tipo, classificacao } = req.body || {};
+  if (!isObject(req.body)) {
+    return res.status(400).json({ erro: 'Dados inválidos.', campos: { body: 'Envie um objeto JSON.' } });
+  }
+  const { nome, tipo, classificacao } = req.body;
   const campos = {};
 
   if (nome !== undefined) {
-    if (!nome || !nome.trim()) {
+    if (typeof nome !== 'string' || !nome.trim()) {
       campos.nome = 'Nome é obrigatório.';
     } else if (nome.trim().length > 60) {
       campos.nome = 'Nome deve ter no máximo 60 caracteres.';

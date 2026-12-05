@@ -2,6 +2,7 @@ const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const logger = require('../../utils/logger');
 const FonteDestino = require('../../models/FonteDestino');
+const { positiveInteger, integerInRange, positiveMoney, optionalBoolean, isObject } = require('../../utils/validation');
 
 const TIPOS_VALIDOS = ['renda', 'conta', 'cartao_credito'];
 
@@ -11,21 +12,20 @@ function validarCamposCartao(body, prefix = '') {
 
   if (dia_fechamento === undefined || dia_fechamento === null || dia_fechamento === '') {
     campos[prefix + 'dia_fechamento'] = 'Dia de fechamento é obrigatório para cartão de crédito.';
-  } else if (!Number.isInteger(Number(dia_fechamento)) || Number(dia_fechamento) < 1 || Number(dia_fechamento) > 31) {
+  } else if (integerInRange(dia_fechamento, 1, 31) === null) {
     campos[prefix + 'dia_fechamento'] = 'Dia de fechamento deve ser inteiro entre 1 e 31.';
   }
 
   if (dia_vencimento === undefined || dia_vencimento === null || dia_vencimento === '') {
     campos[prefix + 'dia_vencimento'] = 'Dia de vencimento é obrigatório para cartão de crédito.';
-  } else if (!Number.isInteger(Number(dia_vencimento)) || Number(dia_vencimento) < 1 || Number(dia_vencimento) > 31) {
+  } else if (integerInRange(dia_vencimento, 1, 31) === null) {
     campos[prefix + 'dia_vencimento'] = 'Dia de vencimento deve ser inteiro entre 1 e 31.';
   }
 
   if (limite === undefined || limite === null || limite === '') {
     campos[prefix + 'limite'] = 'Limite é obrigatório para cartão de crédito.';
   } else {
-    const limiteNum = Number(limite);
-    if (Number.isNaN(limiteNum) || limiteNum <= 0) {
+    if (positiveMoney(limite) === null) {
       campos[prefix + 'limite'] = 'Limite deve ser número maior que zero.';
     }
   }
@@ -37,16 +37,19 @@ function validarCamposCartao(body, prefix = '') {
 // GET /fontes-destinos
 
 router.put('/:id', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  if (!Number.isInteger(id) || id <= 0) {
+  const id = positiveInteger(req.params.id);
+  if (id === null) {
     return res.status(400).json({ erro: 'Dados inválidos.', campos: { id: 'ID inválido.' } });
   }
 
-  const { nome, tipo, dia_fechamento, dia_vencimento, limite, reserva } = req.body || {};
+  if (!isObject(req.body)) {
+    return res.status(400).json({ erro: 'Dados inválidos.', campos: { body: 'Envie um objeto JSON.' } });
+  }
+  const { nome, tipo, dia_fechamento, dia_vencimento, limite, reserva } = req.body;
   const campos = {};
 
   if (nome !== undefined) {
-    if (!nome || !nome.trim()) {
+    if (typeof nome !== 'string' || !nome.trim()) {
       campos.nome = 'Nome é obrigatório.';
     } else if (nome.trim().length > 60) {
       campos.nome = 'Nome deve ter no máximo 60 caracteres.';
@@ -56,6 +59,7 @@ router.put('/:id', async (req, res) => {
   if (tipo !== undefined && !TIPOS_VALIDOS.includes(tipo)) {
     campos.tipo = 'Tipo deve ser renda, conta ou cartao_credito.';
   }
+  if (!optionalBoolean(reserva)) campos.reserva = 'reserva deve ser booleano.';
 
   if (Object.keys(campos).length > 0) {
     return res.status(400).json({ erro: 'Dados inválidos.', campos });
@@ -97,8 +101,8 @@ router.put('/:id', async (req, res) => {
   if (tipo !== undefined) payload.tipo = tipo;
   if (dia_fechamento !== undefined) payload.dia_fechamento = ehCartaoNovo ? Number(dia_fechamento) : null;
   if (dia_vencimento !== undefined) payload.dia_vencimento = ehCartaoNovo ? Number(dia_vencimento) : null;
-  if (limite !== undefined) payload.limite = ehCartaoNovo ? Number(limite) : null;
-  if (reserva !== undefined) payload.reserva = Boolean(reserva);
+  if (limite !== undefined) payload.limite = ehCartaoNovo ? positiveMoney(limite) : null;
+  if (reserva !== undefined) payload.reserva = reserva;
 
   if (!ehCartaoNovo) {
     payload.dia_fechamento = null;
