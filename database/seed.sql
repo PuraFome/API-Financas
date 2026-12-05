@@ -3,7 +3,6 @@
 -- Task 9: 3 months of lançamentos + 10x installment purchase
 
 SET NAMES utf8mb4;
-USE api_financas;
 
 -- ============================================
 -- USUÁRIOS (ids fixos: 1, 2)

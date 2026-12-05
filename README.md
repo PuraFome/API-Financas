@@ -93,8 +93,9 @@ Para executar sem dados demonstrativos, use apenas `docker compose -f docker-com
 
 ```bash
 # 1. Banco
-mysql -u root -p < database/schema.sql
-mysql -u root -p < database/seed.sql
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS api_financas CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"
+mysql -u root -p api_financas < database/schema.sql
+mysql -u root -p api_financas < database/seed.sql
 
 # 2. Dependências
 npm install

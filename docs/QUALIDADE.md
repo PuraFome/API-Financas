@@ -16,7 +16,7 @@ Este projeto usa a **ISO/IEC 25010:2023** como modelo para organizar critérios 
 
 ## Limites atuais
 
-- A suíte não foi executada nesta etapa; a CI executará os testes unitários em pull requests e pushes para `main`.
+- A suíte unitária foi executada durante a revisão atual; a CI executa os testes unitários em pull requests e pushes para `main`.
 - A CI ainda não sobe MySQL para executar testes de integração.
 - O rate limit é local ao processo; não deve ser usado atrás de múltiplas instâncias sem um armazenamento compartilhado.
 - O token continua no `localStorage` da demonstração estática; a documentação registra o risco de XSS.
