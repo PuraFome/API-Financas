@@ -21,6 +21,8 @@ jobs:
           cache: npm
       - name: Instalar dependências
         run: npm ci
+      - name: Auditar dependências
+        run: npm audit --audit-level=moderate
       - name: Executar testes unitários
         run: npm test
 
