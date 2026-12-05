@@ -250,9 +250,12 @@ curl http://localhost:3000/health
       <table>
         <thead><tr><th>Método</th><th>Caminho</th><th>Corpo</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td>POST</td><td><code>/auth/cadastro</code></td><td><code>{nome,email,cpf,senha}</code></td><td>201, 400, 409, 500</td></tr>
-          <tr><td>POST</td><td><code>/auth/login</code></td><td><code>{email,senha}</code></td><td>200, 401, 500</td></tr>
+          <tr><td>POST</td><td><code>/auth/cadastro</code></td><td><code>{nome,email,cpf,senha}</code></td><td>201, 400, 409, 429, 500</td></tr>
+          <tr><td>POST</td><td><code>/auth/login</code></td><td><code>{email,senha}</code></td><td>200, 401, 429, 500</td></tr>
           <tr><td>GET</td><td><code>/auth/me</code></td><td>— (requer token)</td><td>200, 401, 404</td></tr>
+          <tr><td>PATCH</td><td><code>/auth/me</code></td><td><code>{nome?,email?}</code> (requer token)</td><td>200, 400, 401, 409</td></tr>
+          <tr><td>GET</td><td><code>/auth/exportacao</code></td><td>— (requer token)</td><td>200, 401</td></tr>
+          <tr><td>DELETE</td><td><code>/auth/me</code></td><td><code>{senha}</code> (requer token)</td><td>204, 400, 401</td></tr>
         </tbody>
       </table>
       <h3>Credenciais de demonstração</h3>
@@ -273,9 +276,12 @@ curl http://localhost:3000/health
         <thead><tr><th>Método</th><th>Caminho</th><th>Protegida</th><th>Corpo / Query</th><th>Status possíveis</th></tr></thead>
         <tbody>
           <tr><td>GET</td><td><code>/health</code></td><td><span class="badge badge-nao">Não</span></td><td>—</td><td>200, 503</td></tr>
-          <tr><td>POST</td><td><code>/auth/cadastro</code></td><td><span class="badge badge-nao">Não</span></td><td><code>{nome,email,cpf,senha}</code></td><td>201, 400, 409, 500</td></tr>
-          <tr><td>POST</td><td><code>/auth/login</code></td><td><span class="badge badge-nao">Não</span></td><td><code>{email,senha}</code></td><td>200, 401, 500</td></tr>
+          <tr><td>POST</td><td><code>/auth/cadastro</code></td><td><span class="badge badge-nao">Não</span></td><td><code>{nome,email,cpf,senha}</code></td><td>201, 400, 409, 429, 500</td></tr>
+          <tr><td>POST</td><td><code>/auth/login</code></td><td><span class="badge badge-nao">Não</span></td><td><code>{email,senha}</code></td><td>200, 401, 429, 500</td></tr>
           <tr><td>GET</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td>—</td><td>200, 401, 404</td></tr>
+          <tr><td>PATCH</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{nome?,email?}</code></td><td>200, 400, 401, 409</td></tr>
+          <tr><td>GET</td><td><code>/auth/exportacao</code></td><td><span class="badge badge-sim">Sim</span></td><td>—</td><td>200, 401</td></tr>
+          <tr><td>DELETE</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{senha}</code></td><td>204, 400, 401</td></tr>
           <tr><td>GET</td><td><code>/categorias</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>?tipo=entrada|saida</code></td><td>200, 400, 401</td></tr>
           <tr><td>POST</td><td><code>/categorias</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{nome,tipo,classificacao?}</code></td><td>201, 400, 409, 401</td></tr>
           <tr><td>PUT</td><td><code>/categorias/:id</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{nome?,tipo?,classificacao?}</code></td><td>200, 400, 404, 409, 401</td></tr>
@@ -379,7 +385,7 @@ Content-Type: application/json
       <pre><code>GET /auth/me
 Authorization: Bearer &lt;token&gt;</code></pre>
       <pre><code>// Resposta 200
-{ "id": 1, "nome": "Ana Souza", "email": "ana@email.com", "cpf": "52998224725", "criado_em": "2026-11-01T12:00:00.000Z" }</code></pre>
+{ "id": 1, "nome": "Ana Souza", "email": "ana@email.com", "criado_em": "2026-11-01T12:00:00.000Z" }</code></pre>
       <p>Erros: <code>401</code> · <code>404</code> · <code>500</code>.</p>
 
       <h3>Categorias</h3>
@@ -1584,7 +1590,7 @@ curl -s http://localhost:3000/health
         '500': { s: 'Erro interno.', r: '{ "erro": "Erro interno do servidor." }' }
       },
       'GET /auth/me': {
-        '200': { s: 'Usuário autenticado.', r: '{ "id", "nome", "email", "cpf", "criado_em" }' },
+        '200': { s: 'Usuário autenticado.', r: '{ "id", "nome", "email", "criado_em" }' },
         '401': { s: 'Token ausente, inválido ou expirado.', r: '{ "erro": "Token ausente, inválido ou expirado." }' },
         '404': { s: 'Usuário não encontrado.', r: '{ "erro": "Usuário não encontrado." }' }
       },

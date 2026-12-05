@@ -82,6 +82,7 @@ paths:
       responses:
         '200': { description: Perfil da conta }
         '401': { description: Token inválido ou expirado }
+        '404': { description: Conta não encontrada }
     delete:
       tags: [Autenticação e privacidade]
       security: [{ bearerAuth: [] }]
@@ -109,13 +110,14 @@ paths:
           application/json:
             schema:
               type: object
-              required: [nome, email]
+              minProperties: 1
               properties:
                 nome: { type: string, maxLength: 120 }
                 email: { type: string, format: email, maxLength: 160 }
       responses:
         '200': { description: Perfil atualizado }
         '400': { description: Entrada inválida }
+        '401': { description: Token inválido ou expirado }
         '409': { description: E-mail já cadastrado }
   /auth/exportacao:
     get:

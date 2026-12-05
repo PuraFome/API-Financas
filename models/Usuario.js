@@ -85,10 +85,13 @@ class Usuario {
   }
 
   async actualizarPerfil(id, { nome, email }) {
-    await pool.query(
-      'UPDATE usuarios SET nome = ?, email = ? WHERE id = ?',
-      [nome, email, id]
+    const camposPermitidos = { nome: 'nome', email: 'email' };
+    const entradas = Object.entries({ nome, email }).filter(([campo, valor]) =>
+      camposPermitidos[campo] && valor !== undefined
     );
+    if (!entradas.length) return null;
+    const setClause = entradas.map(([campo]) => `${camposPermitidos[campo]} = ?`).join(', ');
+    await pool.query(`UPDATE usuarios SET ${setClause} WHERE id = ?`, [...entradas.map(([, valor]) => valor), id]);
     return this.buscarPorId(id);
   }
 }

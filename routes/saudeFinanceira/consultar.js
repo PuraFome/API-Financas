@@ -2,6 +2,7 @@ const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const logger = require('../../utils/logger');
 const Saude = require('../../models/Saude');
+const Relatorio = require('../../models/Relatorio');
 const { hojeUTC, deslocarMes, somarDias } = require('../../utils/datas');
 const {
   taxaPoupanca,
@@ -39,7 +40,7 @@ router.get('/', async (req, res) => {
       Saude.parcelasPorMes(usuarioId, 12),
       Saude.gastosPorClassificacao(usuarioId, inicioMesAtual, fimMesAtual),
       Saude.categoriaVsMedia(usuarioId),
-      require('../models/Relatorio').faturas(usuarioId, 3),
+      Relatorio.faturas(usuarioId, 3),
       Saude.saldoContas(usuarioId),
       Saude.gastosPorCategoriaMes(usuarioId, inicioMesAtual, fimMesAtual)
     ]);
