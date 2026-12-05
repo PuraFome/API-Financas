@@ -207,6 +207,8 @@ trabalho-backend/
 │   └── saudeFinanceira/  # Indicadores educativos
 ├── services/
 │   ├── authService.js    # Hash de senha, autenticação e emissão de JWT
+│   ├── ErroDeDominio.js  # Erros de aplicação com status e campos seguros
+│   ├── categoriaService.js # Regras de negócio do CRUD de categorias
 │   ├── lancamentoService.js # Regras de categoria, conta e parcelamento
 │   └── importacaoLancamentoService.js # Prepara a importação atômica por conta
 ├── models/

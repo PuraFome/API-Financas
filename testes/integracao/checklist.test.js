@@ -95,6 +95,26 @@ test('registration does not require a CPF', async () => {
   assert.match(usuarios[0].senha_hash, /^\$argon2id\$/);
 });
 
+test('updating a category with the same values remains a successful PUT', async () => {
+  const token = await login('ana@email.com', 'Ana@1234');
+  const lista = await request('/categorias', { headers: authHeaders(token) });
+  assert.equal(lista.status, 200);
+  const categoria = lista.body.find(item => item.nome === 'Salário');
+  assert.ok(categoria);
+
+  const atualizada = await request(`/categorias/${categoria.id}`, {
+    method: 'PUT',
+    headers: authHeaders(token),
+    body: JSON.stringify({
+      nome: categoria.nome,
+      tipo: categoria.tipo,
+      classificacao: categoria.classificacao
+    })
+  });
+  assert.equal(atualizada.status, 200);
+  assert.equal(atualizada.body.nome, categoria.nome);
+});
+
 test('MySQL UNIQUE constraint rejects duplicate email directly', async () => {
   await assert.rejects(
     pool.query(

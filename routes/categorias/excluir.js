@@ -1,6 +1,8 @@
 const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
-const Categoria = require('../../models/Categoria');
+const logger = require('../../utils/logger');
+const categoriaService = require('../../services/categoriaService');
+const ErroDeDominio = require('../../services/ErroDeDominio');
 const { positiveInteger } = require('../../utils/validation');
 
 router.delete('/:id', async (req, res) => {
@@ -9,21 +11,16 @@ router.delete('/:id', async (req, res) => {
     return res.status(400).json({ erro: 'Dados inválidos.', campos: { id: 'ID inválido.' } });
   }
 
-  const categoria = await Categoria.buscarPorId(id, req.auth.id);
-  if (!categoria) {
-    return res.status(404).json({ erro: 'Categoria não encontrada.' });
+  try {
+    await categoriaService.excluir(req.auth.id, id);
+    return res.status(204).end();
+  } catch (error) {
+    if (error instanceof ErroDeDominio) {
+      return res.status(error.status).json({ erro: error.message, ...(error.campos ? { campos: error.campos } : {}) });
+    }
+    logger.error(error, req);
+    return res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
-
-  const temLancamentos = await Categoria.contarLancamentos(id, req.auth.id);
-  if (temLancamentos > 0) {
-    return res.status(409).json({ erro: 'Não é possível excluir: existem lançamentos vinculados a esta categoria.' });
-  }
-
-  const affected = await Categoria.excluir(id, req.auth.id);
-  if (affected === 0) {
-    return res.status(404).json({ erro: 'Categoria não encontrada.' });
-  }
-  return res.status(204).send();
 });
 
 module.exports = router;
