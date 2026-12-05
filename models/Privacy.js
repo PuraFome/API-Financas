@@ -3,7 +3,7 @@ const pool = require('../database/connection');
 class Privacy {
   async exportarUsuario(usuarioId) {
     const [usuario] = await pool.query(
-      'SELECT id, nome, email, cpf, criado_em FROM usuarios WHERE id = ?',
+      'SELECT id, nome, email, criado_em FROM usuarios WHERE id = ?',
       [usuarioId]
     );
     if (!usuario[0]) return null;

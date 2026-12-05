@@ -250,7 +250,7 @@ curl http://localhost:3000/health
       <table>
         <thead><tr><th>Método</th><th>Caminho</th><th>Corpo</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td>POST</td><td><code>/auth/cadastro</code></td><td><code>{nome,email,cpf,senha}</code></td><td>201, 400, 409, 429, 500</td></tr>
+          <tr><td>POST</td><td><code>/auth/cadastro</code></td><td><code>{nome,email,senha}</code></td><td>201, 400, 409, 429, 500</td></tr>
           <tr><td>POST</td><td><code>/auth/login</code></td><td><code>{email,senha}</code></td><td>200, 401, 429, 500</td></tr>
           <tr><td>GET</td><td><code>/auth/me</code></td><td>— (requer token)</td><td>200, 401, 404</td></tr>
           <tr><td>PATCH</td><td><code>/auth/me</code></td><td><code>{nome?,email?}</code> (requer token)</td><td>200, 400, 401, 409</td></tr>
@@ -261,10 +261,10 @@ curl http://localhost:3000/health
       <h3>Credenciais de demonstração</h3>
       <p>Use o usuário do seed para testar imediatamente:</p>
       <table>
-        <thead><tr><th>Usuário</th><th>E-mail</th><th>Senha</th><th>CPF</th></tr></thead>
+        <thead><tr><th>Usuário</th><th>E-mail</th><th>Senha</th></tr></thead>
         <tbody>
-          <tr><td>Ana Souza</td><td><code>ana@email.com</code></td><td><code>Ana@1234</code></td><td><code>52998224725</code></td></tr>
-          <tr><td>Bruno Lima</td><td><code>bruno@email.com</code></td><td><code>Bruno@1234</code></td><td><code>11144477735</code></td></tr>
+          <tr><td>Ana Souza</td><td><code>ana@email.com</code></td><td><code>Ana@1234</code></td></tr>
+          <tr><td>Bruno Lima</td><td><code>bruno@email.com</code></td><td><code>Bruno@1234</code></td></tr>
         </tbody>
       </table>
       <p class="text-muted" style="font-size:0.875rem;">⚠️ Dados de demonstração apenas. Não use em produção.</p>
@@ -276,7 +276,7 @@ curl http://localhost:3000/health
         <thead><tr><th>Método</th><th>Caminho</th><th>Protegida</th><th>Corpo / Query</th><th>Status possíveis</th></tr></thead>
         <tbody>
           <tr><td>GET</td><td><code>/health</code></td><td><span class="badge badge-nao">Não</span></td><td>—</td><td>200, 503</td></tr>
-          <tr><td>POST</td><td><code>/auth/cadastro</code></td><td><span class="badge badge-nao">Não</span></td><td><code>{nome,email,cpf,senha}</code></td><td>201, 400, 409, 429, 500</td></tr>
+          <tr><td>POST</td><td><code>/auth/cadastro</code></td><td><span class="badge badge-nao">Não</span></td><td><code>{nome,email,senha}</code></td><td>201, 400, 409, 429, 500</td></tr>
           <tr><td>POST</td><td><code>/auth/login</code></td><td><span class="badge badge-nao">Não</span></td><td><code>{email,senha}</code></td><td>200, 401, 429, 500</td></tr>
           <tr><td>GET</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td>—</td><td>200, 401, 404</td></tr>
           <tr><td>PATCH</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{nome?,email?}</code></td><td>200, 400, 401, 409</td></tr>
@@ -361,14 +361,14 @@ Content-Type: application/json
       <h3>Auth</h3>
 
       <h4>POST /auth/cadastro <span class="badge badge-nao">Não protegida</span></h4>
-      <p>Cadastra um usuário. A senha exige ao menos 8 caracteres, com letra e número; o CPF pode vir com ou sem pontuação. E-mail e CPF são normalizados e únicos.</p>
+      <p>Cadastra um usuário sem solicitar identificador civil. A senha exige ao menos 8 caracteres, com letra e número; o e-mail é normalizado e único.</p>
       <pre><code>POST /auth/cadastro
 Content-Type: application/json
 
-{ "nome": "Ana Souza", "email": "ana@email.com", "cpf": "529.982.247-25", "senha": "Ana@1234" }</code></pre>
+{ "nome": "Ana Souza", "email": "ana@email.com", "senha": "Ana@1234" }</code></pre>
       <pre><code>// Resposta 201
 { "id": 1, "nome": "Ana Souza", "email": "ana@email.com" }</code></pre>
-      <p>Erros: <code>400</code> <code>{ "erro": "Dados inválidos.", "campos": { ... } }</code> · <code>409</code> <code>{ "erro": "Conflito.", "campos": { "email": "E-mail já cadastrado." } }</code> (ou <code>cpf</code>) · <code>500</code>.</p>
+      <p>Erros: <code>400</code> <code>{ "erro": "Dados inválidos.", "campos": { ... } }</code> · <code>409</code> <code>{ "erro": "Conflito.", "campos": { "email": "E-mail já cadastrado." } }</code> · <code>500</code>.</p>
 
       <h4>POST /auth/login <span class="badge badge-nao">Não protegida</span></h4>
       <p>Autentica por e-mail e senha e devolve um JWT (HS256) com validade de 1h.</p>
@@ -823,21 +823,20 @@ set -a; . ./.env; set +a   # carrega JWT_SECRET (usado no item 5)</code></pre>
       <h3>1. Cadastrar o mesmo e-mail com letras maiúsculas diferentes → 409</h3>
       <pre><code>curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \
   -H 'Content-Type: application/json' \
-  -d '{"nome":"Outro","email":"ANA@EMAIL.COM","cpf":"86429753182","senha":"Demo@1234"}'
+  -d '{"nome":"Outro","email":"ANA@EMAIL.COM","senha":"Demo@1234"}'
 # Esperado: HTTP 409 {"erro":"Conflito.","campos":{"email":"E-mail já cadastrado."}}
 # Normalização: trim + toLowerCase antes de gravar/buscar (routes/auth/cadastro.js)</code></pre>
 
-      <h3>2. Cadastrar o mesmo CPF com e sem pontuação → 409</h3>
+      <h3>2. Cadastro não solicita identificador civil</h3>
       <pre><code>curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \
   -H 'Content-Type: application/json' \
-  -d '{"nome":"Outro","email":"outro2@email.com","cpf":"529.982.247-25","senha":"Demo@1234"}'
-# Esperado: HTTP 409 {"erro":"Conflito.","campos":{"cpf":"CPF já cadastrado."}}
-# Normalização: remove tudo que não é dígito (routes/auth/cadastro.js)</code></pre>
+  -d '{"nome":"Sem CPF","email":"novo@email.com","senha":"Demo@1234"}'
+# Esperado: HTTP 201. O cadastro não coleta identificador civil.</code></pre>
 
       <h3>3. O banco impede duplicatas (mesmo sem SELECT prévio)</h3>
       <pre><code>npm run db:shell
 # No prompt mysql&gt;, force um INSERT duplicado:
-INSERT INTO usuarios (nome,email,cpf,senha_hash) VALUES ('X','ana@email.com','12345678909','x');
+INSERT INTO usuarios (nome,email,senha_hash) VALUES ('X','ana@email.com','x');
 # Esperado: ERROR 1062 (23000): Duplicate entry 'ana@email.com' for key 'uq_usuarios_email'</code></pre>
 
       <h3>4. Nenhuma resposta da API contém senha_hash</h3>
@@ -927,15 +926,15 @@ curl -s http://localhost:3000/health
           <tr><td colspan="4"><strong>A. Usuários e autenticação — 25</strong></td></tr>
           <tr>
             <td>1</td>
-            <td>Cadastro com validações no servidor (campos, e-mail, CPF com dígitos verificadores, senha) e transação com categorias/fonte padrão</td>
+            <td>Cadastro mínimo com validações no servidor (nome, e-mail, senha) e transação com categorias/fonte padrão</td>
             <td>6</td>
-            <td><code>routes/auth/cadastro.js</code>, <code>utils/cpf.js</code>, <code>models/Usuario.js</code> (transação); <code>npm test</code>; checklist <a href="#checklist">1–2</a></td>
+            <td><code>routes/auth/cadastro.js</code>, <code>services/authService.js</code>, <code>models/Usuario.js</code> (transação); <code>npm test</code>; checklist <a href="#checklist">1–2</a></td>
           </tr>
           <tr>
             <td>2</td>
-            <td>E-mail e CPF únicos por <code>UNIQUE</code> no banco, com normalização e resposta 409 indicando o campo</td>
+            <td>E-mail único por <code>UNIQUE</code> no banco; migração remove o CPF legado</td>
             <td>6</td>
-            <td><code>database/schema.sql</code> (<code>uq_usuarios_email</code>, <code>uq_usuarios_cpf</code>); checklist <a href="#checklist">1–3</a></td>
+            <td><code>database/schema.sql</code> e <code>002_remover_cpf.sql</code> (<code>uq_usuarios_email</code>); checklist <a href="#checklist">1–3</a></td>
           </tr>
           <tr>
             <td>3</td>
@@ -1096,7 +1095,7 @@ curl -s http://localhost:3000/health
     var ENDPOINTS = {
       'GET /health': { auth: false },
       'GET /saude-financeira': { auth: true },
-      'POST /auth/cadastro': { auth: false, body: { nome: 'Ana Souza', email: 'ana@email.com', cpf: '529.982.247-25', senha: 'Ana@1234' } },
+      'POST /auth/cadastro': { auth: false, body: { nome: 'Ana Souza', email: 'ana@email.com', senha: 'Ana@1234' } },
       'POST /auth/login': { auth: false, body: { email: 'ana@email.com', senha: 'Ana@1234' } },
       'GET /auth/me': { auth: true },
       'GET /categorias': { auth: true, query: { tipo: 'saida' } },
@@ -1580,8 +1579,8 @@ curl -s http://localhost:3000/health
       },
       'POST /auth/cadastro': {
         '201': { s: 'Usuário criado.', r: '{ "id": 1, "nome": "Ana", "email": "ana@email.com" }', n: 'Cria também 9 categorias padrão e a fonte "Conta corrente".' },
-        '400': { s: 'Dados inválidos.', r: '{ "erro": "Dados inválidos.", "campos": { "nome"|"email"|"cpf"|"senha": "mensagem" } }' },
-        '409': { s: 'Conflito de unicidade.', r: '{ "erro": "Conflito.", "campos": { "email"|"cpf": "já cadastrado." } }' },
+        '400': { s: 'Dados inválidos.', r: '{ "erro": "Dados inválidos.", "campos": { "nome"|"email"|"senha": "mensagem" } }' },
+        '409': { s: 'Conflito de unicidade.', r: '{ "erro": "Conflito.", "campos": { "email": "já cadastrado." } }' },
         '500': { s: 'Erro interno.', r: '{ "erro": "Erro interno do servidor." }' }
       },
       'POST /auth/login': {
@@ -1717,9 +1716,9 @@ curl -s http://localhost:3000/health
         '503': { nota: 'Depende do banco estar fora do ar — não é possível forçar pelo cliente.' }
       },
       'POST /auth/cadastro': {
-        '201': { body: { nome: 'Ana Souza', email: 'ana@email.com', cpf: '529.982.247-25', senha: 'Ana@1234' }, nota: 'Para obter 201 use e-mail e CPF novos — ou clique em "Dados aleatórios". Os dados do seed já existem e retornam 409.' },
-        '400': { body: { nome: '', email: 'invalido', cpf: '1', senha: '123' } },
-        '409': { body: { nome: 'Ana Souza', email: 'ana@email.com', cpf: '529.982.247-25', senha: 'Ana@1234' }, nota: 'Requer e-mail ou CPF já cadastrado (os do seed).' },
+        '201': { body: { nome: 'Ana Souza', email: 'ana@email.com', senha: 'Ana@1234' }, nota: 'Para obter 201 use um e-mail novo ou clique em "Dados aleatórios".' },
+        '400': { body: { nome: '', email: 'invalido', senha: '123' } },
+        '409': { body: { nome: 'Ana Souza', email: 'ana@email.com', senha: 'Ana@1234' }, nota: 'Requer e-mail já cadastrado.' },
         '500': { nota: 'Erro interno do servidor — não é possível forçar pelo cliente.' }
       },
       'POST /auth/login': {
@@ -1856,18 +1855,11 @@ curl -s http://localhost:3000/health
 
     function rndInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
     function rndNome(prefixo) { return prefixo + ' ' + Date.now().toString().slice(-6) + rndInt(10, 99); }
-    function cpfAleatorio() {
-      var n = [];
-      for (var i = 0; i < 9; i++) n.push(rndInt(0, 9));
-      function dv(base) { var s = 0; for (var i = 0; i < base.length; i++) s += base[i] * (base.length + 1 - i); var r = s % 11; return r < 2 ? 0 : 11 - r; }
-      n.push(dv(n)); n.push(dv(n));
-      return n.join('');
-    }
     function hojeISO() { return new Date().toISOString().slice(0, 10); }
 
     var ALEATORIO = {
       'POST /auth/cadastro': function () {
-        return { nome: rndNome('Usuário'), email: 'teste' + Date.now() + rndInt(10, 99) + '@exemplo.com', cpf: cpfAleatorio(), senha: 'Senha' + rndInt(100000, 999999) + 'a' };
+        return { nome: rndNome('Usuário'), email: 'teste' + Date.now() + rndInt(10, 99) + '@exemplo.com', senha: 'Senha' + rndInt(100000, 999999) + 'a' };
       },
       'POST /categorias': function () {
         return { nome: rndNome('Categoria'), tipo: 'saida', classificacao: 'desejo' };
@@ -2076,9 +2068,9 @@ curl -s http://localhost:3000/health
     }
 
     var CHECKLIST = [
-      { passos: [ { m: 'POST', p: '/auth/cadastro', body: { nome: 'Outro', email: 'ANA@EMAIL.COM', cpf: '86429753182', senha: 'Demo@1234' }, esperado: 409, desc: 'E-mail em MAIÚSCULAS já existente' } ] },
-      { passos: [ { m: 'POST', p: '/auth/cadastro', body: { nome: 'Outro', email: 'outro2@email.com', cpf: '529.982.247-25', senha: 'Demo@1234' }, esperado: 409, desc: 'CPF pontuado já existente' } ] },
-      { passos: [ { m: 'POST', p: '/auth/cadastro', body: { nome: 'X', email: 'ana@email.com', cpf: '86429753182', senha: 'Demo@1234' }, esperado: 409, desc: 'E-mail duplicado → UNIQUE do banco' } ], nota: 'O 409 vem da constraint UNIQUE (uq_usuarios_email); o INSERT direto no MySQL está no comando acima.' },
+      { passos: [ { m: 'POST', p: '/auth/cadastro', body: { nome: 'Outro', email: 'ANA@EMAIL.COM', senha: 'Demo@1234' }, esperado: 409, desc: 'E-mail em MAIÚSCULAS já existente' } ] },
+      { passos: [ { m: 'POST', p: '/auth/cadastro', body: { nome: 'Sem CPF', email: 'novo@example.com', senha: 'Demo@1234' }, esperado: 201, desc: 'Cadastro sem identificador civil' } ] },
+      { passos: [ { m: 'POST', p: '/auth/cadastro', body: { nome: 'X', email: 'ana@email.com', senha: 'Demo@1234' }, esperado: 409, desc: 'E-mail duplicado → UNIQUE do banco' } ], nota: 'O 409 vem da constraint UNIQUE (uq_usuarios_email); o INSERT direto no MySQL está no comando acima.' },
       { passos: [ { m: 'GET', p: '/auth/me', esperado: 200, desc: 'GET /auth/me' }, { m: 'POST', p: '/auth/login', body: { email: 'ana@email.com', senha: 'Ana@1234' }, esperado: 200, desc: 'POST /auth/login' } ],
         verificar: function (rs) { var n = 0; rs.forEach(function (r) { n += ((r.texto || '').match(/senha_hash/g) || []).length; }); return n === 0 ? '✓ 0 ocorrências de senha_hash nas respostas.' : ('✗ ' + n + ' ocorrência(s) de senha_hash!'); } },
       { passos: [ { m: 'GET', p: '/categorias', auth: 'none', esperado: 401, desc: 'Sem token' }, { m: 'GET', p: '/categorias', auth: 'invalid', esperado: 401, desc: 'Token inválido/expirado' } ] },
@@ -2194,7 +2186,6 @@ curl -s http://localhost:3000/health
       'routes/auth/cadastro.js': 'blob/main/routes/auth/cadastro.js',
       'routes/auth/login.js': 'blob/main/routes/auth/login.js',
       'routes/auth/': 'tree/main/routes/auth',
-      'utils/cpf.js': 'blob/main/utils/cpf.js',
       'models/Usuario.js': 'blob/main/models/Usuario.js',
       'database/schema.sql': 'blob/main/database/schema.sql',
       'middleware/auth.js': 'blob/main/middleware/auth.js',

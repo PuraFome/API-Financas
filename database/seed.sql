@@ -1,4 +1,5 @@
 -- Seed data for api-financas
+-- CPFs fictícios existem apenas para satisfazer o baseline 001; a migração 002 apaga a coluna no startup.
 -- Task 8: 2 users with real bcrypt hashes (cost 10), 9 categories each, 5 fontes each
 -- Task 9: 3 months of lançamentos + 10x installment purchase
 
@@ -8,8 +9,8 @@ SET NAMES utf8mb4;
 -- USUÁRIOS (ids fixos: 1, 2)
 -- ============================================
 INSERT INTO usuarios (id, nome, email, cpf, senha_hash) VALUES
-(1, 'Ana Souza', 'ana@email.com', '52998224725', '$2b$10$/BfuiV.eUVQQrHqbTMDq2O7MXm91JLI9QLTeL00A8f9sj7Ck2GUmS'),
-(2, 'Bruno Lima', 'bruno@email.com', '11144477735', '$2b$10$czP..FB.sACtLPyb403fjOSN4h4qPUdLfPsfqRD6GvK.Azy8hOFhW');
+(1, 'Ana Souza', 'ana@email.com', '00000000000', '$2b$10$/BfuiV.eUVQQrHqbTMDq2O7MXm91JLI9QLTeL00A8f9sj7Ck2GUmS'),
+(2, 'Bruno Lima', 'bruno@email.com', '11111111111', '$2b$10$czP..FB.sACtLPyb403fjOSN4h4qPUdLfPsfqRD6GvK.Azy8hOFhW');
 
 -- ============================================
 -- CATEGORIAS (ids fixos: 1-9 Ana, 10-18 Bruno)

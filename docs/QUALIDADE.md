@@ -20,7 +20,7 @@ Este projeto usa a **ISO/IEC 25010:2023** como modelo para organizar critérios 
 - A CI executa os testes de integração com MySQL e dados demonstrativos; cobertura de falhas do banco ainda é limitada.
 - O rate limit é local ao processo; não deve ser usado atrás de múltiplas instâncias sem um armazenamento compartilhado.
 - O token continua no `localStorage` da demonstração estática; a documentação registra o risco de XSS.
-- O cadastro continua coletando CPF por compatibilidade com os requisitos existentes. A finalidade precisa ser confirmada antes de aceitar dados reais; se não houver necessidade demonstrável, planejar migração e remoção.
+- A migração `002_remover_cpf.sql` elimina o CPF legado ao iniciar a nova versão; faça backup conforme a política do ambiente antes de atualizar bancos existentes.
 - Bases legais, controlador/operador, fornecedores, transferências internacionais, prazos de retenção e procedimento de incidentes precisam ser definidos para cada deployment. Consulte [`PRIVACIDADE.md`](PRIVACIDADE.md).
 
 Referência: [ISO/IEC 25010:2023 — Product quality model](https://www.iso.org/standard/78176.html).

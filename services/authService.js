@@ -3,9 +3,9 @@ const jwt = require('jsonwebtoken');
 const config = require('../config');
 const Usuario = require('../models/Usuario');
 
-async function cadastrar({ nome, email, cpf, senha }) {
+async function cadastrar({ nome, email, senha }) {
   const senhaHash = await bcrypt.hash(senha, config.bcryptRounds);
-  return Usuario.cadastrar({ nome, email, cpf, senhaHash });
+  return Usuario.cadastrar({ nome, email, senhaHash });
 }
 
 async function autenticar({ email, senha }) {

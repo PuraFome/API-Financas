@@ -14,7 +14,7 @@ const CATEGORIAS_PADRAO = [
 ];
 
 class Usuario {
-  async cadastrar({ nome, email, cpf, senhaHash }) {
+  async cadastrar({ nome, email, senhaHash }) {
     const conn = await pool.getConnection();
     try {
       // [Critério 1] Transação: cria o usuário + categorias padrão + fonte "Conta corrente" atomicamente.
@@ -22,8 +22,8 @@ class Usuario {
 
       // Inserir usuário
       const [result] = await conn.query(
-        'INSERT INTO usuarios (nome, email, cpf, senha_hash) VALUES (?, ?, ?, ?)',
-        [nome, email, cpf, senhaHash]
+        'INSERT INTO usuarios (nome, email, senha_hash) VALUES (?, ?, ?)',
+        [nome, email, senhaHash]
       );
       const usuarioId = result.insertId;
 

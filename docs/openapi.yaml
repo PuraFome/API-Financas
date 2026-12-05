@@ -31,16 +31,15 @@ paths:
           application/json:
             schema:
               type: object
-              required: [nome, email, cpf, senha]
+              required: [nome, email, senha]
               properties:
                 nome: { type: string, maxLength: 120 }
                 email: { type: string, format: email, maxLength: 160 }
-                cpf: { type: string, minLength: 11, maxLength: 14, description: Usado apenas na unicidade da conta. }
                 senha: { type: string, minLength: 8, writeOnly: true }
       responses:
         '201': { description: Conta criada }
         '400': { description: Entrada inválida }
-        '409': { description: E-mail ou CPF já cadastrado }
+        '409': { description: E-mail já cadastrado }
         '429': { description: Limite de cadastros excedido }
   /auth/login:
     post:

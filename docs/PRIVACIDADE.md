@@ -7,13 +7,12 @@ Este documento descreve os controles implementados neste projeto. Ele não subst
 | Dados | Uso no produto | Armazenamento |
 |---|---|---|
 | Nome e e-mail | Identificação e acesso à conta | `usuarios` |
-| CPF | Campo atualmente solicitado no cadastro e verificação de unicidade | `usuarios` |
 | Senha | Autenticação | Apenas hash bcrypt em `usuarios.senha_hash` |
 | Categorias e fontes/destinos | Organização dos registros financeiros | Tabelas por usuário |
 | Lançamentos | Funcionalidades de controle financeiro e relatórios | Tabela por usuário |
 | IP de conexão | Contagem temporária de tentativas de autenticação | Memória do processo; não é gravado pela aplicação |
 
-O CPF não é usado para calcular relatórios ou executar regras financeiras. A necessidade de mantê-lo deve ser decidida antes de abrir cadastro para usuários reais; sua remoção exige migração deliberada do banco existente.
+O CPF não é necessário às funções da API. O cadastro deixou de coletá-lo e a migração `002_remover_cpf.sql` apaga a coluna e seus valores existentes antes da API começar a aceitar requisições. A decisão aplica a minimização/necessidade prevista no [art. 6º, III, da LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) e no [art. 5º(1)(c) do RGPD](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/). Isso reduz dados sem finalidade no produto, mas não determina, por si só, a base legal nem substitui a avaliação do controlador.
 
 ## Controles implementados
 
@@ -39,7 +38,7 @@ Antes de usar dados reais, o responsável deve designar quem avalia incidentes, 
 Antes de operação com usuários reais, documentar pelo menos:
 
 - controlador, contato de privacidade e canais para solicitações;
-- finalidade e base legal de cada dado, inclusive CPF;
+- finalidade e base legal de cada dado pessoal tratado;
 - provedores que hospedam a API, o banco, os logs e os backups, e eventuais transferências internacionais;
 - prazos de retenção por tipo de dado, incluindo backups;
 - procedimento e prazos internos para pedidos de acesso, correção, exportação e exclusão;

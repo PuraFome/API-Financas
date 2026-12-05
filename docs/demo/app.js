@@ -226,10 +226,6 @@ function renderCadastro() {
         <input type="email" id="cad-email" name="email" required autocomplete="email">
       </div>
       <div class="form-group">
-        <label for="cad-cpf">CPF</label>
-        <input type="text" id="cad-cpf" name="cpf" required inputmode="numeric" placeholder="Somente dígitos" autocomplete="off">
-      </div>
-      <div class="form-group">
         <label for="cad-senha">Senha</label>
         <input type="password" id="cad-senha" name="senha" required minlength="8" autocomplete="new-password">
         <small class="form-hint">Mínimo 8 caracteres, com letra e número.</small>
@@ -257,14 +253,13 @@ async function handleCadastro(event) {
 
   const nome = form.elements.nome.value.trim();
   const email = form.elements.email.value.trim().toLowerCase();
-  const cpf = form.elements.cpf.value.replace(/\D/g, "");
   const senha = form.elements.senha.value;
 
   submitBtn.disabled = true;
   submitBtn.textContent = "Criando...";
 
   try {
-    await api("/auth/cadastro", { method: "POST", body: { nome, email, cpf, senha } });
+    await api("/auth/cadastro", { method: "POST", body: { nome, email, senha } });
     const res = await api("/auth/login", { method: "POST", body: { email, senha } });
     setToken(res.token);
     currentUser = res.usuario;

@@ -2,6 +2,8 @@
 
 Data: 2026-11-18
 
+> Atualização de privacidade (2026-12-05): o cadastro não solicita CPF e a migração `002_remover_cpf.sql` apaga o campo legado. Os critérios abaixo registram uma avaliação histórica e não descrevem o contrato atual da API.
+
 ## Resumo
 
 Os requisitos implementaveis — itens A a D — foram verificados no codigo, no banco Docker e em testes unitarios e de integracao.

@@ -2,6 +2,8 @@
 
 Data: 2026-11-18
 
+> Atualização de privacidade (2026-12-05): cadastro e banco final deixaram de usar CPF por não haver finalidade funcional na aplicação; a migração `database/migrations/002_remover_cpf.sql` remove a coluna de bancos legados. Os resultados abaixo são o registro histórico da revisão inicial.
+
 ## Resumo
 
 O projeto foi revisado contra o enunciado anexado ao projeto final. A estrutura esta em conformidade com os requisitos principais: Express, rotas protegidas por JWT, mysql2, bcrypt, transacoes, modelo de dados, CRUDs, relatorios e parcelamento.
@@ -15,7 +17,7 @@ Os arquivos Markdown versionados foram revisados:
 - `testes/requisicoes.md`: roteiro curl das rotas publicas e protegidas, isolamento, validacoes e relatorios.
 - `RELATORIO_REVISAO.md`: registro desta revisao.
 
-Os textos de usuario, deploy e GitHub Pages que usam `<repo-url>` ou `SEU_USUARIO` sao substituicoes intencionais. Os CPFs usados no roteiro foram validados pela mesma utilidade `utils/cpf.js` utilizada pela API.
+Os textos de usuario, deploy e GitHub Pages que usam `<repo-url>` ou `SEU_USUARIO` sao substituicoes intencionais. A validação inicial foi feita antes da decisão de minimização descrita no aviso acima.
 
 Foram corrigidos tres pontos encontrados durante a revisao:
 

@@ -24,41 +24,33 @@ curl -s -w "\nHTTP %{http_code}" "$BASE/health"
 
 ## B) Cadastro de usuários de demonstração (201)
 
-> Usamos e-mails/CPFs únicos com *timestamp* para evitar 409 em reexecuções.
+> Usamos e-mails únicos com *timestamp* para evitar 409 em reexecuções.
 
 ```bash
 TS=$(date +%s)
 EMAIL1="demo1_${TS}@email.com"
-CPF1="24681357928"   # CPF válido e NÃO usado no seed (evita 409)
 EMAIL2="demo2_${TS}@email.com"
-CPF2="13579246828"   # CPF válido e NÃO usado no seed
 
 curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \
   -H 'Content-Type: application/json' \
-  -d "{\"nome\":\"Demo Um\",\"email\":\"$EMAIL1\",\"cpf\":\"$CPF1\",\"senha\":\"Demo@1234\"}"
+  -d "{\"nome\":\"Demo Um\",\"email\":\"$EMAIL1\",\"senha\":\"Demo@1234\"}"
 
 curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \
   -H 'Content-Type: application/json' \
-  -d "{\"nome\":\"Demo Dois\",\"email\":\"$EMAIL2\",\"cpf\":\"$CPF2\",\"senha\":\"Demo@1234\"}"
+  -d "{\"nome\":\"Demo Dois\",\"email\":\"$EMAIL2\",\"senha\":\"Demo@1234\"}"
 # Esperado: 201 com {id,nome,email}
 ```
 
 ---
 
-## C) Duplicidade — e-mail/CPF (409)
+## C) Duplicidade de e-mail (409)
 
 ```bash
-# E-mail duplicado (case-insensitive) — CPF válido e livre para que o 409 seja
-# atribuído ao e-mail, não à validação de CPF
+# E-mail duplicado (case-insensitive)
 curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \
   -H 'Content-Type: application/json' \
-  -d "{\"nome\":\"Outro\",\"email\":\"${EMAIL1^^}\",\"cpf\":\"86429753182\",\"senha\":\"Demo@1234\"}"
-
-# CPF duplicado (com pontuação)
-curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \
-  -H 'Content-Type: application/json' \
-  -d "{\"nome\":\"Outro\",\"email\":\"outro@email.com\",\"cpf\":\"529.982.247-25\",\"senha\":\"Demo@1234\"}"
-# Esperado: 409 com {erro:"Conflito.", campos:{email:...}} e {erro:"Conflito.", campos:{cpf:...}}
+  -d "{\"nome\":\"Outro\",\"email\":\"${EMAIL1^^}\",\"senha\":\"Demo@1234\"}"
+# Esperado: 409 com {erro:"Conflito.", campos:{email:...}}
 ```
 
 ---
@@ -66,15 +58,10 @@ curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \
 ## D) Validações de cadastro (400)
 
 ```bash
-# CPF inválido (dígitos verificadores errados)
+# Senha fraca (sem número)
 curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \
   -H 'Content-Type: application/json' \
-  -d '{"nome":"X","email":"x@x.com","cpf":"529.982.247-24","senha":"Demo@1234"}'
-
-# Senha fraca (sem número) — CPF válido e livre para isolar a falha de senha
-curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \
-  -H 'Content-Type: application/json' \
-  -d '{"nome":"X","email":"y@y.com","cpf":"97531864282","senha":"SenhaFraca"}'
+  -d '{"nome":"X","email":"y@y.com","senha":"SenhaFraca"}'
 
 # Campos vazios
 curl -s -w "\nHTTP %{http_code}" -X POST "$BASE/auth/cadastro" \

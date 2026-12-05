@@ -1,4 +1,5 @@
--- [Critério 2] UNIQUE (uq_usuarios_email/uq_usuarios_cpf) garante e-mail/CPF únicos.
+-- Baseline 001; no startup, a migração 002 remove o CPF legado sem finalidade funcional.
+-- [Critério 2] UNIQUE (uq_usuarios_email/uq_usuarios_cpf) garante unicidade no baseline legado.
 -- [Critério 14] Integridade e tipos: FK, UNIQUE, CHECK e dinheiro em DECIMAL(12,2).
 SET NAMES utf8mb4;
 

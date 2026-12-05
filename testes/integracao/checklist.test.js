@@ -48,6 +48,19 @@ test('health and README setup files are available', async () => {
   execFileSync('docker', ['compose', 'config', '--quiet'], { stdio: 'ignore' });
 });
 
+test('migration removes the legacy CPF column and export does not expose it', async () => {
+  const [columns] = await pool.query(
+    `SELECT COLUMN_NAME FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'usuarios' AND column_name = 'cpf'`
+  );
+  assert.equal(columns.length, 0);
+
+  const token = await login('ana@email.com', 'Ana@1234');
+  const exportacao = await request('/auth/exportacao', { headers: authHeaders(token) });
+  assert.equal(exportacao.status, 200);
+  assert.equal(Object.hasOwn(exportacao.body.usuario, 'cpf'), false);
+});
+
 test('duplicate email differing only by case returns 409', async () => {
   const result = await request('/auth/cadastro', {
     method: 'POST',
@@ -55,7 +68,6 @@ test('duplicate email differing only by case returns 409', async () => {
     body: JSON.stringify({
       nome: 'Duplicado',
       email: '  ANA@EMAIL.COM  ',
-      cpf: '86429753182',
       senha: 'Teste@1234'
     })
   });
@@ -63,26 +75,27 @@ test('duplicate email differing only by case returns 409', async () => {
   assert.ok(result.body.campos.email);
 });
 
-test('duplicate CPF with punctuation returns 409', async () => {
+test('registration does not require a CPF', async () => {
+  const email = `sem-cpf-${Date.now()}@email.com`;
   const result = await request('/auth/cadastro', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      nome: 'Duplicado',
-      email: 'duplicado.integracao@email.com',
-      cpf: '529.982.247-25',
+      nome: 'Cadastro sem CPF',
+      email,
       senha: 'Teste@1234'
     })
   });
-  assert.equal(result.status, 409);
-  assert.ok(result.body.campos.cpf);
+  assert.equal(result.status, 201);
+  assert.equal(result.body.email, email);
+  assert.equal(Object.hasOwn(result.body, 'cpf'), false);
 });
 
 test('MySQL UNIQUE constraint rejects duplicate email directly', async () => {
   await assert.rejects(
     pool.query(
-      'INSERT INTO usuarios (nome, email, cpf, senha_hash) VALUES (?, ?, ?, ?)',
-      ['Duplicado direto', 'ana@email.com', '99999999999', 'hash']
+      'INSERT INTO usuarios (nome, email, senha_hash) VALUES (?, ?, ?)',
+      ['Duplicado direto', 'ana@email.com', 'hash']
     ),
     error => error.code === 'ER_DUP_ENTRY'
   );

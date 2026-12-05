@@ -80,6 +80,7 @@ curl -s http://localhost:3000/health
 **O que acontece:**  
 - `db`: MySQL 8.4, volume `db_data` persiste dados e roda `schema.sql`; o override de desenvolvimento adiciona o `seed.sql`
 - `api`: Imagem multi-stage Node 24 slim, roda na porta 3000 (host) / 3000 (rede interna)
+- Antes de abrir a porta, o migrador registra o baseline e aplica migrações pendentes; a migração `002_remover_cpf.sql` elimina o CPF legado. Faça e confira um backup antes de atualizar um banco existente.
 
 Para executar sem dados demonstrativos, use apenas `docker compose -f docker-compose.yml up -d --build` e configure credenciais próprias. Não monte o override em produção.
 
@@ -169,10 +170,10 @@ O serviço valida `JWT_SECRET` (32 caracteres ou mais), `BCRYPT_ROUNDS` (10–15
 
 O `seed.sql` cria dois usuários com hashes bcrypt reais (cost 10). Use para testar imediatamente:
 
-| Usuário | E-mail | Senha | CPF (somente dígitos) |
-|---------|--------|-------|----------------------|
-| Ana Souza | `ana@email.com` | `Ana@1234` | `52998224725` |
-| Bruno Lima | `bruno@email.com` | `Bruno@1234` | `11144477735` |
+| Usuário | E-mail | Senha |
+|---------|--------|-------|
+| Ana Souza | `ana@email.com` | `Ana@1234` |
+| Bruno Lima | `bruno@email.com` | `Bruno@1234` |
 
 > **⚠️ Dados de demonstração apenas.** Não use em produção. O seed inclui 3 meses de lançamentos relativos a `CURDATE()` + compra parcelada 10× (Notebook R$ 3.000,00 no Cartão Nubank). O seed é incluído somente pelo override local de desenvolvimento; deployments devem usar a composição base e criar usuários próprios.
 
@@ -213,7 +214,6 @@ trabalho-backend/
 │   ├── Relatorio.js      # Agregações por categoria/fonte/faturas
 │   └── Saude.js          # Agregações do desafio
 ├── utils/
-│   ├── cpf.js            # Validação CPF com dígitos verificadores
 │   ├── datas.js          # Datas UTC, período anterior, clamp
 │   ├── parcelas.js       # Divisão em centavos (resto na 1ª)
 │   ├── faturas.js        # Regra de fechamento/vencimento (Tabela 11.3)
@@ -228,7 +228,7 @@ trabalho-backend/
 │   ├── schema.sql        # 4 tabelas, FKs, UNIQUE/CHECK nomeados
 │   └── seed.sql          # 2 usuários + 3 meses + 10× parcelado
 ├── testes/
-│   ├── unit/             # node:test (CPF, datas, parcelas, faturas, saúde, importação, xlsx)
+│   ├── unit/             # node:test (datas, parcelas, faturas, serviços, saúde, importação, xlsx)
 │   └── requisicoes.md    # Roteiro curl TODAS as rotas (A–L)
 ├── docker/
 │   └── api-entrypoint.sh # Entrypoint dev (npm install + npm run dev)
@@ -300,7 +300,7 @@ Use o usuário do seed: `ana@email.com` / `Ana@1234`.
 | Método | Caminho | Protegida | Corpo / Query | Status Possíveis |
 |--------|---------|-----------|---------------|------------------|
 | GET | `/health` | **Não** | — | 200, 503 |
-| POST | `/auth/cadastro` | Não | `{nome,email,cpf,senha}` | 201, 400, 409, 429, 500 |
+| POST | `/auth/cadastro` | Não | `{nome,email,senha}` | 201, 400, 409, 429, 500 |
 | POST | `/auth/login` | Não | `{email,senha}` | 200, 401, 429, 500 |
 | GET | `/auth/me` | **Sim** | — | 200, 401 |
 | PATCH | `/auth/me` | **Sim** | `{nome,email}` | 200, 400, 401, 409 |
@@ -350,11 +350,10 @@ Toda query SQL inclui `WHERE usuario_id = ?` bindado com `req.auth.id`. Registro
 
 ### 2. Normalização
 - **E-mail:** `trim()` + `toLowerCase()` antes de gravar/buscar
-- **CPF:** `replace(/\D/g,'')` (só dígitos) antes de gravar/validar
 - **Nome:** `trim()`
 
 ### 3. Unicidade garantida no banco
-Constraints `UNIQUE` nomeadas (`uq_usuarios_email`, `uq_usuarios_cpf`, `uq_categorias_nome`, `uq_fontes_nome`). `ER_DUP_ENTRY` → HTTP **409** com campo violado identificado via `sqlMessage`.
+Constraints `UNIQUE` nomeadas (`uq_usuarios_email`, `uq_categorias_nome`, `uq_fontes_nome`). `ER_DUP_ENTRY` de e-mail → HTTP **409**.
 
 ### 4. Parcelamento (centavos)
 `valorTotal * 100 → centavos`; `base = floor(centavos/qtd)`; `resto = centavos - base*qtd`; 1ª parcela = `base + resto`, demais = `base`. Soma exata garantida.
@@ -581,8 +580,8 @@ for cada mês futuro:
 | # | Item do Enunciado | Como Verificar (comando/rota) | Status |
 |---|-------------------|-------------------------------|--------|
 | 1 | **409 e-mail duplicado** (case-insensitive) | `curl -X POST /auth/cadastro -d '{"email":"ANA@EMAIL.COM",...}'` → 409 `campos.email` | ✅ |
-| 2 | **409 CPF duplicado** (com/sem pontuação) | `curl -X POST /auth/cadastro -d '{"cpf":"529.982.247-25",...}'` → 409 `campos.cpf` | ✅ |
-| 3 | **Banco impede duplicata** (constraint) | `mysql> INSERT INTO usuarios ... duplicate email;` → `ERROR 1062 (uq_usuarios_email)` | ✅ |
+| 2 | **Cadastro sem identificador desnecessário** | `POST /auth/cadastro` com nome, e-mail e senha → 201; banco final sem coluna CPF após migração | ✅ |
+| 3 | **Banco impede duplicata de e-mail** | `mysql> INSERT INTO usuarios ... duplicate email;` → `ERROR 1062 (uq_usuarios_email)` | ✅ |
 | 4 | **Nunca `senha_hash` em resposta** | `grep -r senha_hash routes/ models/` → 0 ocorrências em SELECTs de resposta; login/me sem campo | ✅ |
 | 5 | **401 JSON** (sem token + token expirado) | `curl /categorias` → 401 JSON; `curl -H "Authorization: Bearer $EXPIRED" /categorias` → 401 JSON | ✅ |
 | 6 | **Trocar ID → 404** (lançamento/categoria/fonte alheio) | Com `TOKEN2` (Bruno), `GET/PUT/DELETE /lancamentos/<id-Ana>` → 404; idem `/categorias`, `/fontes-destinos` | ✅ |
@@ -593,7 +592,7 @@ for cada mês futuro:
 | 11 | **`.env` fora, `.env.example` dentro** | `git check-ignore .env` → 0 (ignorado); `git check-ignore .env.example` → 1 (não ignorado) | ✅ |
 | 12 | **README reproduzível do zero** | `docker compose down -v && cp .env.example .env && docker compose up -d --build` → `/health` 200; modo local idem | ✅ |
 
-> Os 12 itens são verificáveis pelo roteiro executável [`testes/requisicoes.md`](testes/requisicoes.md). Os testes unitários automatizados cobrem independentemente CPF, datas, parcelas, faturas e saúde financeira.
+> Os 12 itens são verificáveis pelo roteiro executável [`testes/requisicoes.md`](testes/requisicoes.md). Os testes unitários automatizados cobrem datas, parcelas, faturas, saúde financeira e serviços de aplicação.
 
 ---
 
@@ -609,7 +608,7 @@ for cada mês futuro:
 | **4. CRUDs + Parcelamento** | 1:30 | Categorias (classificação 50/30/20), Fontes/Destinos (cartão exige 3 campos). **Lançamentos:** POST único, POST **parcelado 10×** (resto na 1ª), GET com filtros/paginação/resumo, `DELETE ?todasParcelas=true`. Mostra `valor` numérico, `parcela:"k/N"`. | Integrante B |
 | **5. Relatórios** | 1:30 | `/relatorios/categorias` (SUM/GROUP BY, % anterior, variação), `/relatorios/fontes-destinos` (entradas/saidas/saldo contas), `/relatorios/faturas` (fatura atual + futuras, limite usado/disponível). Passa compra 10× aparecendo em 10 faturas distintas. | Integrante A |
 | **6. Desafio: Saúde Financeira** | 1:30 | Colunas extras (`classificacao`, `reserva`). 12 análises (11 indicadores + projeção), dicas (limiares: 15% endividamento, 3m runway, 60% concentração, ±10% tendência, 10% poupança, 30% cartões, 3m reserva, 1.30× fora da curva, saldo<0). Aviso educativo. Mostra resposta real com dados do seed e aba demo. | Integrante B |
-| **7. Qualidade & Entregáveis** | 0:30 | `npm test` verde (CPF, datas, parcelas, faturas, saúde). `testes/requisicoes.md` executa A–L sem 500. Checklist §11.12 tudo ✅. Guardrails: 7 deps, 0 SQL em rotas, 0 `senha_hash`, 0 cross-user, `.env` no gitignore. | Integrante A |
+| **7. Qualidade & Entregáveis** | 0:30 | `npm test` verde (datas, parcelas, faturas, serviços, saúde). `testes/requisicoes.md` executa A–L sem 500. Checklist §11.12 tudo ✅. Guardrails: 7 deps, 0 SQL em rotas, 0 `senha_hash`, 0 cross-user, `.env` no gitignore. | Integrante A |
 
 ### Dicas de Apresentação
 - **Tenha o terminal pronto** com `TOKEN` exportado e seed carregado.
