@@ -209,7 +209,7 @@
       </ul>
       <div class="card">
         <h3>Stack</h3>
-        <p>Node.js 20+ (imagem Docker 24) · Express 4 · mysql2 · bcrypt · jsonwebtoken · express-jwt · dotenv</p>
+        <p>Node.js 20+ (imagem Docker 24) · Express 4 · mysql2 · Argon2id · jsonwebtoken · express-jwt · dotenv</p>
       </div>
       <div class="card">
         <h3>Base URL</h3>
@@ -938,7 +938,7 @@ curl -s http://localhost:3000/health
           </tr>
           <tr>
             <td>3</td>
-            <td>Senha com bcrypt, login com JWT e expiração, chave secreta no <code>.env</code></td>
+            <td>Senha com Argon2id, migração de hash bcrypt legado após login, JWT com expiração e chave secreta no <code>.env</code></td>
             <td>7</td>
             <td><code>routes/auth/login.js</code>, <code>middleware/auth.js</code>; <code>POST /auth/login</code></td>
           </tr>

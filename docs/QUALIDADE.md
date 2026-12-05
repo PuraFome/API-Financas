@@ -6,7 +6,7 @@ Este projeto usa a **ISO/IEC 25010:2023** como modelo para organizar critérios 
 |---|---|---|
 | Adequação funcional | CRUD, relatórios, importação/exportação e indicadores | Rotas e regras documentadas no [contrato OpenAPI](openapi.yaml); operações de cada conta permanecem isoladas |
 | Confiabilidade | Transações em cadastro, importação (recursos e lançamentos), parcelas e exclusão de conta; encaminhamento comum de erros assíncronos; pool com fila limitada | Testes de integração executados pela CI cobrem fluxos HTTP, banco e rollback; ampliar cenários de falha antes de release |
-| Segurança | JWT HS256, verificação da conta por requisição, bcrypt, limites de autenticação, cabeçalhos, execução Docker sem root e `npm audit` na CI | Revisão de ameaça, gestão de segredo/TLS no deployment e armazenamento compartilhado do rate limit se houver múltiplas instâncias |
+| Segurança | JWT HS256, verificação da conta por requisição, Argon2id para senhas novas, migração transparente de bcrypt legado, limites de autenticação, cabeçalhos, execução Docker sem root e `npm audit` na CI | Revisão de ameaça, gestão de segredo/TLS no deployment e armazenamento compartilhado do rate limit se houver múltiplas instâncias |
 | Eficiência de desempenho | Paginação, limites de corpo e limite configurável do pool | Definir metas de latência e carga e medir com ambiente e dados representativos antes de expor a usuários reais |
 | Compatibilidade | Node.js 20+, MySQL 8+, OpenAPI 3.1, execução Docker | CI instala pelo lockfile e executa testes unitários e integração com MySQL |
 | Capacidade de interação | Respostas JSON de erro consistentes, documentação e demonstração | Rever acessibilidade e segurança do frontend e oferecer linguagem clara nos fluxos de exportação/exclusão |
@@ -24,3 +24,5 @@ Este projeto usa a **ISO/IEC 25010:2023** como modelo para organizar critérios 
 - Bases legais, controlador/operador, fornecedores, transferências internacionais, prazos de retenção e procedimento de incidentes precisam ser definidos para cada deployment. Consulte [`PRIVACIDADE.md`](PRIVACIDADE.md).
 
 Referência: [ISO/IEC 25010:2023 — Product quality model](https://www.iso.org/standard/78176.html).
+
+Para armazenamento de senhas, Argon2id usa os parâmetros mínimos recomendados pela [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) (19 MiB, 2 iterações, paralelismo 1). Hashes bcrypt são aceitos somente como legado e atualizados ao autenticar com sucesso.

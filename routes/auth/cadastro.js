@@ -1,6 +1,7 @@
 const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const logger = require('../../utils/logger');
+const senhas = require('../../utils/senhas');
 const authService = require('../../services/authService');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -21,8 +22,8 @@ router.post('/cadastro', async (req, res) => {
   if (!emailNorm || !EMAIL_REGEX.test(emailNorm)) {
     campos.email = 'E-mail inválido.';
   }
-  if (typeof senha !== 'string' || senha.length < 8 || !/[A-Za-z]/.test(senha) || !/[0-9]/.test(senha)) {
-    campos.senha = 'Senha deve ter pelo menos 8 caracteres, com letra e número.';
+  if (typeof senha !== 'string' || senha.length < 8 || !/[A-Za-z]/.test(senha) || !/[0-9]/.test(senha) || !senhas.senhaDentroDoLimite(senha)) {
+    campos.senha = 'Senha deve ter pelo menos 8 caracteres, com letra e número, e no máximo 1.024 bytes.';
   }
 
   if (Object.keys(campos).length > 0) {

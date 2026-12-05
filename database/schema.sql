@@ -8,7 +8,7 @@ CREATE TABLE usuarios (
     nome VARCHAR(120) NOT NULL,
     email VARCHAR(160) NOT NULL,
     cpf CHAR(11) NOT NULL,
-    senha_hash VARCHAR(100) NOT NULL,
+    senha_hash VARCHAR(255) NOT NULL,
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_usuarios_email UNIQUE (email),
     CONSTRAINT uq_usuarios_cpf UNIQUE (cpf)

@@ -156,10 +156,9 @@ Copie de `.env.example` e preencha. **Nunca commite o `.env` real.**
 | `DB_CONNECTION_LIMIT` | Limite de conexões simultâneas do pool (1–20) | `4` |
 | `TRUST_PROXY_HOPS` | Número de proxies confiáveis à frente da API (0–5) | `0` |
 | `JWT_SECRET` | Segredo HS256 (32+ chars) | `frase_longa_e_dificil_de_adivinhar_com_32_ou_mais_caracteres` |
-| `BCRYPT_ROUNDS` | Cost do bcrypt | `10` |
 | `CORS_ORIGIN` | Origens permitidas (CSV). **Em produção (Render)** deve ser `https://SEU_USUARIO.github.io`. **Regra:** o Origin header tem apenas `scheme://host` (sem path), então `https://user.github.io/repo` **não** corresponde. Em desenvolvimento local: `http://localhost:4200,https://SEU_USUARIO.github.io` |
 
-O serviço valida `JWT_SECRET` (32 caracteres ou mais), `BCRYPT_ROUNDS` (10–15), `PORT`, `DB_CONNECTION_LIMIT` e `TRUST_PROXY_HOPS` ao iniciar. Antes de abrir a porta HTTP, aplica as migrações pendentes; bancos existentes com o esquema completo são adotados como baseline. Mantenha `TRUST_PROXY_HOPS=0` a menos que conheça a topologia do proxy confiável do deployment. O exemplo de CORS não permite a origem opaca `null`.
+O serviço valida `JWT_SECRET` (32 caracteres ou mais), `PORT`, `DB_CONNECTION_LIMIT` e `TRUST_PROXY_HOPS` ao iniciar. Senhas novas são derivadas com Argon2id (19 MiB, 2 iterações e paralelismo 1), limitadas a 1.024 bytes; hashes bcrypt existentes são migrados após um login bem-sucedido. Antes de abrir a porta HTTP, aplica as migrações pendentes; bancos existentes com o esquema completo são adotados como baseline. Mantenha `TRUST_PROXY_HOPS=0` a menos que conheça a topologia do proxy confiável do deployment. O exemplo de CORS não permite a origem opaca `null`.
 
 > **Por que `JWT_SECRET` no `.env`?** Segurança: nunca hardcode secrets. O middleware `express-jwt` falha rápido se ausente.
 > **Em produção:** `PORT`, `DB_*`, e `JWT_SECRET` vêm do ambiente (Render). `CORS_ORIGIN` deve ser `https://SEU_USUARIO.github.io` (o host `<user>.github.io`, sem o nome do repositório).
@@ -168,7 +167,7 @@ O serviço valida `JWT_SECRET` (32 caracteres ou mais), `BCRYPT_ROUNDS` (10–15
 
 ## Credenciais de Demonstração (Seed)
 
-O `seed.sql` cria dois usuários com hashes bcrypt reais (cost 10). Use para testar imediatamente:
+O `seed.sql` cria dois usuários com hashes bcrypt legados. O primeiro login migra cada hash para Argon2id. Use para testar imediatamente:
 
 | Usuário | E-mail | Senha |
 |---------|--------|-------|
@@ -602,7 +601,7 @@ for cada mês futuro:
 
 | Bloco | Tempo | Conteúdo | Quem Fala |
 |-------|-------|----------|-----------|
-| **1. Visão Geral & Arquitetura** | 1:00 | "API de finanças: autenticação JWT, 4 CRUDs, 3 relatórios, desafio saúde financeira. Stack: Node 24, Express 4, mysql2, bcrypt, jsonwebtoken, express-jwt, dotenv. **Sem ORM** — SQL em `models/`, rotas só delegam. Isolamento por `req.auth.id`." | Integrante A |
+| **1. Visão Geral & Arquitetura** | 1:00 | "API de finanças: autenticação JWT, 4 CRUDs, 3 relatórios, desafio saúde financeira. Stack: Node 24, Express 4, mysql2, Argon2id (bcrypt legado), jsonwebtoken, express-jwt, dotenv. **Sem ORM** — SQL em `models/`, rotas só delegam. Isolamento por `req.auth.id`." | Integrante A |
 | **2. Subida do Ambiente** | 1:30 | `cp .env.example .env` → edita `JWT_SECRET` → `docker compose up -d --build`. Mostra `docker compose ps` healthy. Comenta `docker-compose.override.yml` para hot reload (`npm run dev`). Testa `GET /health`. | Integrante B |
 | **3. Autenticação & Isolamento** | 1:30 | Cadastro (normalização, 409 banco), Login (JWT 1h, 401 genérico), `/auth/me`. **Demo isolamento:** token Ana cria categoria; token Bruno tenta `PUT` na categoria de Ana → **404** (não 403). Explica middleware `express-jwt` + error handler 401. | Integrante A |
 | **4. CRUDs + Parcelamento** | 1:30 | Categorias (classificação 50/30/20), Fontes/Destinos (cartão exige 3 campos). **Lançamentos:** POST único, POST **parcelado 10×** (resto na 1ª), GET com filtros/paginação/resumo, `DELETE ?todasParcelas=true`. Mostra `valor` numérico, `parcela:"k/N"`. | Integrante B |

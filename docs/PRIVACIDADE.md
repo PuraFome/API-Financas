@@ -7,7 +7,7 @@ Este documento descreve os controles implementados neste projeto. Ele não subst
 | Dados | Uso no produto | Armazenamento |
 |---|---|---|
 | Nome e e-mail | Identificação e acesso à conta | `usuarios` |
-| Senha | Autenticação | Apenas hash bcrypt em `usuarios.senha_hash` |
+| Senha | Autenticação | Hash Argon2id em `usuarios.senha_hash`; hashes bcrypt legados são atualizados após login válido. Entradas limitadas a 1.024 bytes |
 | Categorias e fontes/destinos | Organização dos registros financeiros | Tabelas por usuário |
 | Lançamentos | Funcionalidades de controle financeiro e relatórios | Tabela por usuário |
 | IP de conexão | Contagem temporária de tentativas de autenticação | Memória do processo; não é gravado pela aplicação |

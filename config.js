@@ -11,11 +11,6 @@ function readConfig(env = process.env) {
     throw new Error('JWT_SECRET deve ter pelo menos 32 caracteres.');
   }
 
-  const bcryptRounds = Number(env.BCRYPT_ROUNDS || 10);
-  if (!Number.isInteger(bcryptRounds) || bcryptRounds < 10 || bcryptRounds > 15) {
-    throw new Error('BCRYPT_ROUNDS deve ser um inteiro entre 10 e 15.');
-  }
-
   const port = Number(env.PORT || 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('PORT deve ser um inteiro entre 1 e 65535.');
@@ -34,7 +29,6 @@ function readConfig(env = process.env) {
   return Object.freeze({
     nodeEnv: env.NODE_ENV || 'development',
     port,
-    bcryptRounds,
     connectionLimit,
     trustProxyHops
   });

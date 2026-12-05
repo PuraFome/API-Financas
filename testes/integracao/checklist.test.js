@@ -56,6 +56,8 @@ test('migration removes the legacy CPF column and export does not expose it', as
   assert.equal(columns.length, 0);
 
   const token = await login('ana@email.com', 'Ana@1234');
+  const [usuarios] = await pool.query('SELECT senha_hash FROM usuarios WHERE email = ?', ['ana@email.com']);
+  assert.match(usuarios[0].senha_hash, /^\$argon2id\$/);
   const exportacao = await request('/auth/exportacao', { headers: authHeaders(token) });
   assert.equal(exportacao.status, 200);
   assert.equal(Object.hasOwn(exportacao.body.usuario, 'cpf'), false);
@@ -89,6 +91,8 @@ test('registration does not require a CPF', async () => {
   assert.equal(result.status, 201);
   assert.equal(result.body.email, email);
   assert.equal(Object.hasOwn(result.body, 'cpf'), false);
+  const [usuarios] = await pool.query('SELECT senha_hash FROM usuarios WHERE email = ?', [email]);
+  assert.match(usuarios[0].senha_hash, /^\$argon2id\$/);
 });
 
 test('MySQL UNIQUE constraint rejects duplicate email directly', async () => {

@@ -2,12 +2,13 @@ const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const logger = require('../../utils/logger');
 const authService = require('../../services/authService');
+const senhas = require('../../utils/senhas');
 
 // POST /auth/cadastro
 
 router.post('/login', async (req, res) => {
   const { email, senha } = req.body || {};
-  if (typeof email !== 'string' || typeof senha !== 'string' || !email.trim() || !senha) {
+  if (typeof email !== 'string' || typeof senha !== 'string' || !email.trim() || !senha || !senhas.senhaDentroDoLimite(senha)) {
     return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
   }
 

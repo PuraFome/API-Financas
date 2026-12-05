@@ -1,5 +1,4 @@
 const pool = require('../database/connection');
-const bcrypt = require('bcrypt');
 
 const CATEGORIAS_PADRAO = [
   ['Salário', 'entrada', null],
@@ -77,6 +76,14 @@ class Usuario {
       [id]
     );
     return rows[0];
+  }
+
+  async atualizarSenhaHash(id, hashAnterior, novoHash) {
+    const [result] = await pool.query(
+      'UPDATE usuarios SET senha_hash = ? WHERE id = ? AND senha_hash = ?',
+      [novoHash, id, hashAnterior]
+    );
+    return result.affectedRows === 1;
   }
 
   async existe(id) {
