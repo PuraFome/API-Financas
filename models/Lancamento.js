@@ -41,14 +41,37 @@ class Lancamento {
     }
   }
 
-  async criarEmLote(usuarioId, itens) {
+  async importarComRecursos(usuarioId, { categorias = [], fontes = [], itens = [] }) {
     const conn = await pool.getConnection();
+    let transacaoIniciada = false;
     try {
       await conn.beginTransaction();
+      transacaoIniciada = true;
+
+      const categoriasPorChave = new Map();
+      for (const categoria of categorias) {
+        const [result] = await conn.query(
+          'INSERT INTO categorias (usuario_id, nome, tipo, classificacao) VALUES (?, ?, ?, NULL)',
+          [usuarioId, categoria.nome, categoria.tipo]
+        );
+        categoriasPorChave.set(categoria.chave, result.insertId);
+      }
+
+      const fontesPorChave = new Map();
+      for (const fonte of fontes) {
+        const [result] = await conn.query(
+          'INSERT INTO fontes_destinos (usuario_id, nome, tipo, dia_fechamento, dia_vencimento, limite, reserva) VALUES (?, ?, ?, NULL, NULL, NULL, 0)',
+          [usuarioId, fonte.nome, 'conta']
+        );
+        fontesPorChave.set(fonte.chave, result.insertId);
+      }
 
       const linhas = [];
       for (const item of itens) {
         const parcelas = item.parcelas || 1;
+        const categoriaId = item.categoriaId || categoriasPorChave.get(item.categoriaChave);
+        const fonteDestinoId = item.fonteDestinoId || fontesPorChave.get(item.fonteChave);
+        if (!categoriaId || !fonteDestinoId) throw new Error('A importação não resolveu uma categoria ou fonte/destino.');
         const valoresParcelas = dividirEmParcelas(item.valor, parcelas);
         const grupo = parcelas > 1 ? crypto.randomUUID() : null;
 
@@ -59,8 +82,8 @@ class Lancamento {
             item.descricao,
             valorParcela,
             item.data,
-            item.categoriaId,
-            item.fonteDestinoId,
+            categoriaId,
+            fonteDestinoId,
             i + 1,
             parcelas,
             grupo
@@ -80,9 +103,14 @@ class Lancamento {
       );
 
       await conn.commit();
-      return { quantidade: result.affectedRows };
+      transacaoIniciada = false;
+      return {
+        quantidade: result.affectedRows,
+        categoriasCriadas: categoriasPorChave.size,
+        fontesCriadas: fontesPorChave.size
+      };
     } catch (e) {
-      await conn.rollback();
+      if (transacaoIniciada) await conn.rollback().catch(() => {});
       throw e;
     } finally {
       conn.release();

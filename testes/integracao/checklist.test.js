@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const jwt = require('jsonwebtoken');
 const pool = require('../../database/connection');
+const Lancamento = require('../../models/Lancamento');
 
 const base = process.env.API_BASE || 'http://localhost:3000';
 
@@ -195,6 +196,29 @@ test('R$100 in 3 installments divides exactly in centavos', async () => {
     method: 'DELETE',
     headers: authHeaders(token)
   });
+});
+
+test('failed import rolls back categories and sources created for the batch', async () => {
+  const marker = `rollback-${Date.now()}`;
+  await assert.rejects(Lancamento.importarComRecursos(1, {
+    categorias: [{ chave: 'cat', nome: marker, tipo: 'saida' }],
+    fontes: [{ chave: 'fonte', nome: marker }],
+    itens: [{
+      tipo: 'saida', descricao: 'Rollback', valor: 1, data: '2026-12-01',
+      categoriaId: -1, fonteDestinoId: 1, parcelas: 1
+    }]
+  }));
+
+  const [categorias] = await pool.query(
+    'SELECT id FROM categorias WHERE usuario_id = ? AND nome = ?',
+    [1, marker]
+  );
+  const [fontes] = await pool.query(
+    'SELECT id FROM fontes_destinos WHERE usuario_id = ? AND nome = ?',
+    [1, marker]
+  );
+  assert.equal(categorias.length, 0);
+  assert.equal(fontes.length, 0);
 });
 
 test('purchase on closing day goes to next invoice', async () => {

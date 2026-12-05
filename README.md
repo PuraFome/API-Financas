@@ -202,7 +202,8 @@ trabalho-backend/
 │   └── saudeFinanceira/  # Indicadores educativos
 ├── services/
 │   ├── authService.js    # Hash de senha, autenticação e emissão de JWT
-│   └── lancamentoService.js # Regras de categoria, conta e parcelamento
+│   ├── lancamentoService.js # Regras de categoria, conta e parcelamento
+│   └── importacaoLancamentoService.js # Prepara a importação atômica por conta
 ├── models/
 │   ├── Usuario.js        # Cadastro transacional + buscas
 │   ├── Privacy.js        # Exportação e exclusão transacional dos dados da conta

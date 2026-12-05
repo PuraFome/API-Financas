@@ -5,12 +5,12 @@ Este projeto usa a **ISO/IEC 25010:2023** como modelo para organizar critérios 
 | Característica | Evidência atual | Critério de aceite para a próxima entrega |
 |---|---|---|
 | Adequação funcional | CRUD, relatórios, importação/exportação e indicadores | Rotas e regras documentadas no [contrato OpenAPI](openapi.yaml); operações de cada conta permanecem isoladas |
-| Confiabilidade | Transações em cadastro, parcelas e exclusão de conta; encaminhamento comum de erros assíncronos; pool com fila limitada | Testes de integração executados pela CI cobrem fluxos HTTP e de banco; ampliar cobertura de falhas e rollback antes de release |
+| Confiabilidade | Transações em cadastro, importação (recursos e lançamentos), parcelas e exclusão de conta; encaminhamento comum de erros assíncronos; pool com fila limitada | Testes de integração executados pela CI cobrem fluxos HTTP, banco e rollback; ampliar cenários de falha antes de release |
 | Segurança | JWT HS256, verificação da conta por requisição, bcrypt, limites de autenticação, cabeçalhos e execução Docker sem root | Revisão de ameaça, gestão de segredo/TLS no deployment, varredura de dependências e armazenamento compartilhado do rate limit se houver múltiplas instâncias |
 | Eficiência de desempenho | Paginação, limites de corpo e limite configurável do pool | Definir metas de latência e carga e medir com ambiente e dados representativos antes de expor a usuários reais |
 | Compatibilidade | Node.js 20+, MySQL 8+, OpenAPI 3.1, execução Docker | CI instala pelo lockfile e executa testes unitários e integração com MySQL |
 | Capacidade de interação | Respostas JSON de erro consistentes, documentação e demonstração | Rever acessibilidade e segurança do frontend e oferecer linguagem clara nos fluxos de exportação/exclusão |
-| Manutenibilidade | Cada endpoint tem módulo próprio com dependências focadas; autenticação e regras de lançamento em serviços testáveis; esquema acompanhado por migrações; `app.js` separado do bootstrap | Extrair caso de uso de importação e manter testes de regressão |
+| Manutenibilidade | Cada endpoint tem módulo próprio com dependências focadas; autenticação, lançamentos e importação em serviços; esquema acompanhado por migrações; `app.js` separado do bootstrap | Manter testes de regressão e reduzir duplicação nas regras de cadastro |
 | Flexibilidade | Configuração validada por ambiente e Compose separado para desenvolvimento | Documentar configuração suportada por provedor e evitar segredo ou dado de demonstração em produção |
 | Segurança operacional | Healthcheck, encerramento gracioso e logs sem corpo ou mensagem de erro potencialmente sensível | Definir backup/restauração, retenção, monitoramento e resposta a incidentes para o ambiente escolhido |
 

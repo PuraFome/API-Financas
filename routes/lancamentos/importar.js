@@ -1,12 +1,15 @@
 const createAsyncRouter = require('../../utils/asyncRouter');
 const router = createAsyncRouter();
 const logger = require('../../utils/logger');
-const Lancamento = require('../../models/Lancamento');
 const Categoria = require('../../models/Categoria');
 const FonteDestino = require('../../models/FonteDestino');
 const { parseCsv } = require('../../utils/csv');
 const { gerarModelo, validarLinhas, normalizarNome } = require('../../utils/importacaoLancamentos');
 const { lerXlsx } = require('../../utils/xlsx');
+const Lancamento = require('../../models/Lancamento');
+const { criarImportacaoLancamentoService } = require('../../services/importacaoLancamentoService');
+
+const importacaoService = criarImportacaoLancamentoService({ Lancamento, normalizarNome });
 
 router.post('/importar', async (req, res) => {
   const body = req.body;
@@ -74,63 +77,12 @@ router.post('/importar', async (req, res) => {
       });
     }
 
-    const chaveCategoria = (nome, tipo) => `${normalizarNome(nome)}|${tipo}`;
-
-    const categoriasCriadas = new Map();
-    for (const item of validos) {
-      if (item.categoriaId) {
-        continue;
-      }
-      const chave = chaveCategoria(item.categoriaNome, item.tipo);
-      if (categoriasCriadas.has(chave)) {
-        continue;
-      }
-      const criada = await Categoria.criar({
-        usuarioId: req.auth.id,
-        nome: item.categoriaNome,
-        tipo: item.tipo,
-        classificacao: null
-      });
-      categoriasCriadas.set(chave, criada.id);
-    }
-
-    const fontesCriadas = new Map();
-    for (const item of validos) {
-      if (item.fonteDestinoId) {
-        continue;
-      }
-      const chave = normalizarNome(item.fonteNome);
-      if (fontesCriadas.has(chave)) {
-        continue;
-      }
-      const criada = await FonteDestino.criar({
-        usuarioId: req.auth.id,
-        nome: item.fonteNome,
-        tipo: 'conta',
-        dia_fechamento: null,
-        dia_vencimento: null,
-        limite: null,
-        reserva: false
-      });
-      fontesCriadas.set(chave, criada.id);
-    }
-
-    const itens = validos.map((item) => ({
-      tipo: item.tipo,
-      descricao: item.descricao,
-      valor: item.valor,
-      data: item.data,
-      categoriaId: item.categoriaId || categoriasCriadas.get(chaveCategoria(item.categoriaNome, item.tipo)),
-      fonteDestinoId: item.fonteDestinoId || fontesCriadas.get(normalizarNome(item.fonteNome)),
-      parcelas: item.parcelas
-    }));
-
-    const resultado = await Lancamento.criarEmLote(req.auth.id, itens);
+    const resultado = await importacaoService.importar(req.auth.id, validos);
     return res.status(201).json({
-      importados: itens.length,
+      importados: resultado.importados,
       lancamentos: resultado.quantidade,
-      categoriasCriadas: categoriasCriadas.size,
-      fontesCriadas: fontesCriadas.size
+      categoriasCriadas: resultado.categoriasCriadas,
+      fontesCriadas: resultado.fontesCriadas
     });
   } catch (e) {
     logger.error(e, req);
