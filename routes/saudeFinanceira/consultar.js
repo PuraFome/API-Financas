@@ -1,6 +1,6 @@
 const router = require('express').Router();
-const Saude = require('../models/Saude');
-const { hojeUTC, deslocarMes, somarDias } = require('../utils/datas');
+const Saude = require('../../models/Saude');
+const { hojeUTC, deslocarMes, somarDias } = require('../../utils/datas');
 const {
   taxaPoupanca,
   comprometimentoCartoes,
@@ -15,9 +15,10 @@ const {
   scoreSaude,
   concentracaoGastos,
   tendenciaGastos
-} = require('../utils/saude');
+} = require('../../utils/saude');
 
 // [Desafio] Saúde financeira: 11 indicadores + projeção de 6 meses + dicas.
+
 router.get('/', async (req, res) => {
   try {
     const usuarioId = req.auth.id;

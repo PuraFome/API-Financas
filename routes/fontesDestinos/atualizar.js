@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const FonteDestino = require('../models/FonteDestino');
+const FonteDestino = require('../../models/FonteDestino');
 
 const TIPOS_VALIDOS = ['renda', 'conta', 'cartao_credito'];
 
@@ -33,62 +33,7 @@ function validarCamposCartao(body, prefix = '') {
 
 // [Critério 5] CRUD de fontes/destinos: tipo, campos obrigatórios de cartão, duplicidade e exclusão.
 // GET /fontes-destinos
-router.get('/', async (req, res) => {
-  const { tipo } = req.query;
-  if (tipo && !TIPOS_VALIDOS.includes(tipo)) {
-    return res.status(400).json({ erro: 'Dados inválidos.', campos: { tipo: 'Tipo deve ser renda, conta ou cartao_credito.' } });
-  }
-  const fontes = await FonteDestino.listar(req.auth.id, tipo);
-  return res.status(200).json(fontes);
-});
 
-// POST /fontes-destinos
-router.post('/', async (req, res) => {
-  const { nome, tipo, dia_fechamento, dia_vencimento, limite, reserva } = req.body || {};
-  const campos = {};
-
-  if (!nome || !nome.trim()) {
-    campos.nome = 'Nome é obrigatório.';
-  } else if (nome.trim().length > 60) {
-    campos.nome = 'Nome deve ter no máximo 60 caracteres.';
-  }
-
-  if (!tipo || !TIPOS_VALIDOS.includes(tipo)) {
-    campos.tipo = 'Tipo é obrigatório e deve ser renda, conta ou cartao_credito.';
-  }
-
-  if (tipo === 'cartao_credito') {
-    Object.assign(campos, validarCamposCartao(req.body));
-  }
-
-  if (Object.keys(campos).length > 0) {
-    return res.status(400).json({ erro: 'Dados inválidos.', campos });
-  }
-
-  const nomeNorm = nome.trim();
-  const ehCartao = tipo === 'cartao_credito';
-
-  try {
-    const fonte = await FonteDestino.criar({
-      usuarioId: req.auth.id,
-      nome: nomeNorm,
-      tipo,
-      dia_fechamento: ehCartao ? Number(dia_fechamento) : null,
-      dia_vencimento: ehCartao ? Number(dia_vencimento) : null,
-      limite: ehCartao ? Number(limite) : null,
-      reserva: Boolean(reserva)
-    });
-    return res.status(201).json(fonte);
-  } catch (e) {
-    if (e.code === 'ER_DUP_ENTRY') {
-      return res.status(409).json({ erro: 'Fonte/destino já cadastrado.', campos: { nome: 'Já existe uma fonte/destino com este nome.' } });
-    }
-    console.error(e);
-    return res.status(500).json({ erro: 'Erro interno do servidor.' });
-  }
-});
-
-// PUT /fontes-destinos/:id
 router.put('/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (!Number.isInteger(id) || id <= 0) {
@@ -173,30 +118,6 @@ router.put('/:id', async (req, res) => {
     console.error(e);
     return res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
-});
-
-// DELETE /fontes-destinos/:id
-router.delete('/:id', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({ erro: 'Dados inválidos.', campos: { id: 'ID inválido.' } });
-  }
-
-  const fonte = await FonteDestino.buscarPorId(id, req.auth.id);
-  if (!fonte) {
-    return res.status(404).json({ erro: 'Fonte/destino não encontrado.' });
-  }
-
-  const temLancamentos = await FonteDestino.contarLancamentos(id, req.auth.id);
-  if (temLancamentos > 0) {
-    return res.status(409).json({ erro: 'Não é possível excluir: existem lançamentos vinculados a esta fonte/destino.' });
-  }
-
-  const affected = await FonteDestino.excluir(id, req.auth.id);
-  if (affected === 0) {
-    return res.status(404).json({ erro: 'Fonte/destino não encontrado.' });
-  }
-  return res.status(204).send();
 });
 
 module.exports = router;
