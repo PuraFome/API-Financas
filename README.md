@@ -4,6 +4,8 @@
 >
 > API REST completa para controle financeiro pessoal: autenticação JWT, CRUDs de categorias/fontes-destinos/lancamentos com parcelamento no cartão, três relatórios (por categoria, por fonte/destino, faturas futuras) e rota extra de saúde financeira (desafio). Executável via **Docker Compose** ou **npm** local.
 
+Consulte os critérios de [qualidade](docs/QUALIDADE.md), o [modelo de ameaças](docs/SEGURANCA.md) e os [controles de privacidade](docs/PRIVACIDADE.md) antes de adaptar ou implantar o projeto.
+
 ---
 
 ## Sumário
