@@ -4,7 +4,7 @@ Este projeto usa a **ISO/IEC 25010:2023** como modelo para organizar critérios 
 
 | Característica | Evidência atual | Critério de aceite para a próxima entrega |
 |---|---|---|
-| Adequação funcional | CRUD, relatórios, importação/exportação e indicadores | Rotas e regras documentadas no [contrato OpenAPI](openapi.yaml); operações de cada conta permanecem isoladas |
+| Adequação funcional | CRUD, relatórios, importação/exportação e indicadores | As operações estão listadas no [OpenAPI](openapi.yaml), mas vários parâmetros e schemas de request/response ainda não estão descritos; exemplos e regras estão no README e na referência HTML. Operações de cada conta permanecem isoladas |
 | Confiabilidade | Transações em cadastro, importação (recursos e lançamentos), parcelas e exclusão de conta; encaminhamento comum de erros assíncronos; pool com fila limitada | Testes de integração executados pela CI cobrem fluxos HTTP, banco e rollback; ampliar cenários de falha antes de release |
 | Segurança | JWT HS256, verificação da conta por requisição, Argon2id para senhas novas, migração transparente de bcrypt legado, limites de autenticação, cabeçalhos, execução Docker sem root e `npm audit` na CI; modelo de ameaças em [`SEGURANCA.md`](SEGURANCA.md) | Gestão de segredo/TLS no deployment e armazenamento compartilhado do rate limit se houver múltiplas instâncias |
 | Eficiência de desempenho | Paginação, limites de corpo e limite configurável do pool | Definir metas de latência e carga e medir com ambiente e dados representativos antes de expor a usuários reais |

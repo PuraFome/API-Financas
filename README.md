@@ -312,10 +312,10 @@ Use o usuário do seed: `ana@email.com` / `Ana@1234`.
 | GET | `/health` | **Não** | — | 200, 503 |
 | POST | `/auth/cadastro` | Não | `{nome,email,senha}` | 201, 400, 409, 429, 500 |
 | POST | `/auth/login` | Não | `{email,senha}` | 200, 401, 429, 500 |
-| GET | `/auth/me` | **Sim** | — | 200, 401 |
-| PATCH | `/auth/me` | **Sim** | `{nome,email}` | 200, 400, 401, 409 |
-| GET | `/auth/exportacao` | **Sim** | — | 200, 401 |
-| DELETE | `/auth/me` | **Sim** | `{senha}` para confirmação | 204, 400, 401 |
+| GET | `/auth/me` | **Sim** | — | 200, 401, 404, 500 |
+| PATCH | `/auth/me` | **Sim** | `{nome,email}` (um ou ambos) | 200, 400, 401, 404, 409, 500 |
+| GET | `/auth/exportacao` | **Sim** | — | 200, 401, 404, 500 |
+| DELETE | `/auth/me` | **Sim** | `{senha}` para confirmação | 204, 400, 401, 500 |
 | GET | `/categorias` | Sim | `?tipo=entrada\|saida` | 200, 400, 401 |
 | POST | `/categorias` | Sim | `{nome,tipo,classificacao?}` | 201, 400, 409, 401 |
 | PUT | `/categorias/:id` | Sim | `{nome?,tipo?,classificacao?}` | 200, 400, 404, 409, 401 |
@@ -331,11 +331,13 @@ Use o usuário do seed: `ana@email.com` / `Ana@1234`.
 | DELETE | `/lancamentos/:id` | Sim | `?todasParcelas=true` | 204, 400, 404, 401 |
 | GET | `/lancamentos/importar/modelo` | Sim | `?formato=csv` (padrão `.xlsx`) | 200, 401, 500 |
 | POST | `/lancamentos/importar` | Sim | CSV (`text/csv`) ou `.xlsx` | 201, 400, 401, 500 |
-| GET | `/lancamentos/exportar` | Sim | `?inicio&fim&tipo` (opcionais) | 200, 400, 401, 500 |
+| GET | `/lancamentos/exportar` | Sim | `?inicio&fim&tipo&categoriaId&fonteDestinoId` (opcionais) | 200, 400, 401, 500 |
 | GET | `/relatorios/categorias` | Sim | `inicio,fim` (obrigatórios) | 200, 400, 401 |
 | GET | `/relatorios/fontes-destinos` | Sim | `inicio,fim` (obrigatórios) | 200, 400, 401 |
 | GET | `/relatorios/faturas` | Sim | `?meses=3` (1–12), `?cartaoId` | 200, 400, 401 |
-| GET | `/saude-financeira` | Sim | — | 200, 401 |
+| GET | `/saude-financeira` | Sim | — | 200, 401, 500 |
+
+> Os endpoints protegidos podem responder `401` para token inválido/ausente e `500` em falhas inesperadas; requisições com corpo acima dos limites globais podem responder `413`.
 
 ### Justificativa do `/health`
 
@@ -347,7 +349,7 @@ Rota **pública** de infraestrutura: usada pelo Docker (`healthcheck`) e por bal
 
 Os dados tratados, controles implementados e decisões necessárias antes de operar com dados reais estão em [`docs/PRIVACIDADE.md`](docs/PRIVACIDADE.md). A API permite exportar os dados da conta em JSON e excluí-la com confirmação de senha. Use apenas dados fictícios na demonstração. As metas de qualidade estão em [`docs/QUALIDADE.md`](docs/QUALIDADE.md).
 
-O contrato OpenAPI 3.1 está em [`docs/openapi.yaml`](docs/openapi.yaml). O CI executa a suíte unitária em pull requests e pushes para `main`.
+O arquivo [`docs/openapi.yaml`](docs/openapi.yaml) lista as operações em OpenAPI 3.1, mas ainda não descreve todos os parâmetros e schemas de request/response; consulte também a tabela acima e a referência HTML para detalhes. O CI executa a suíte unitária em pull requests e pushes para `main`.
 
 O rate limit atual mantém contadores em memória e serve apenas a uma instância. Uma implantação com múltiplas instâncias precisa de armazenamento compartilhado. O projeto não declara conformidade legal ou certificação ISO: finalidade, bases legais, retenção, fornecedores e resposta a incidentes dependem do deployment.
 

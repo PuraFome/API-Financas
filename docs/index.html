@@ -196,7 +196,7 @@
   <main class="container">
     <section id="visao-geral">
       <h1>Documentação da API</h1>
-      <p><a href="./openapi.yaml">Contrato OpenAPI 3.1</a> · <a href="./PRIVACIDADE.md">Dados e privacidade</a></p>
+      <p><a href="./openapi.yaml">Referência OpenAPI 3.1 (operações)</a> · <a href="./PRIVACIDADE.md">Dados e privacidade</a></p>
       <p>API REST completa para controle financeiro pessoal: autenticação JWT, CRUDs de categorias, fontes/destinos e lançamentos com parcelamento no cartão, três relatórios (por categoria, por fonte/destino, faturas futuras) e rota de saúde financeira (desafio).</p>
       <h2>Visão geral</h2>
       <p>A API foi desenvolvida com as seguintes características:</p>
@@ -252,10 +252,10 @@ curl http://localhost:3000/health
         <tbody>
           <tr><td>POST</td><td><code>/auth/cadastro</code></td><td><code>{nome,email,senha}</code></td><td>201, 400, 409, 429, 500</td></tr>
           <tr><td>POST</td><td><code>/auth/login</code></td><td><code>{email,senha}</code></td><td>200, 401, 429, 500</td></tr>
-          <tr><td>GET</td><td><code>/auth/me</code></td><td>— (requer token)</td><td>200, 401, 404</td></tr>
-          <tr><td>PATCH</td><td><code>/auth/me</code></td><td><code>{nome?,email?}</code> (requer token)</td><td>200, 400, 401, 409</td></tr>
-          <tr><td>GET</td><td><code>/auth/exportacao</code></td><td>— (requer token)</td><td>200, 401</td></tr>
-          <tr><td>DELETE</td><td><code>/auth/me</code></td><td><code>{senha}</code> (requer token)</td><td>204, 400, 401</td></tr>
+          <tr><td>GET</td><td><code>/auth/me</code></td><td>— (requer token)</td><td>200, 401, 404, 500</td></tr>
+          <tr><td>PATCH</td><td><code>/auth/me</code></td><td><code>{nome?,email?}</code> (um ou ambos; requer token)</td><td>200, 400, 401, 404, 409, 500</td></tr>
+          <tr><td>GET</td><td><code>/auth/exportacao</code></td><td>— (requer token)</td><td>200, 401, 404, 500</td></tr>
+          <tr><td>DELETE</td><td><code>/auth/me</code></td><td><code>{senha}</code> (requer token)</td><td>204, 400, 401, 500</td></tr>
         </tbody>
       </table>
       <h3>Credenciais de demonstração</h3>
@@ -278,10 +278,10 @@ curl http://localhost:3000/health
           <tr><td>GET</td><td><code>/health</code></td><td><span class="badge badge-nao">Não</span></td><td>—</td><td>200, 503</td></tr>
           <tr><td>POST</td><td><code>/auth/cadastro</code></td><td><span class="badge badge-nao">Não</span></td><td><code>{nome,email,senha}</code></td><td>201, 400, 409, 429, 500</td></tr>
           <tr><td>POST</td><td><code>/auth/login</code></td><td><span class="badge badge-nao">Não</span></td><td><code>{email,senha}</code></td><td>200, 401, 429, 500</td></tr>
-          <tr><td>GET</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td>—</td><td>200, 401, 404</td></tr>
-          <tr><td>PATCH</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{nome?,email?}</code></td><td>200, 400, 401, 409</td></tr>
-          <tr><td>GET</td><td><code>/auth/exportacao</code></td><td><span class="badge badge-sim">Sim</span></td><td>—</td><td>200, 401</td></tr>
-          <tr><td>DELETE</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{senha}</code></td><td>204, 400, 401</td></tr>
+          <tr><td>GET</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td>—</td><td>200, 401, 404, 500</td></tr>
+          <tr><td>PATCH</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{nome?,email?}</code> (um ou ambos)</td><td>200, 400, 401, 404, 409, 500</td></tr>
+          <tr><td>GET</td><td><code>/auth/exportacao</code></td><td><span class="badge badge-sim">Sim</span></td><td>—</td><td>200, 401, 404, 500</td></tr>
+          <tr><td>DELETE</td><td><code>/auth/me</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{senha}</code></td><td>204, 400, 401, 500</td></tr>
           <tr><td>GET</td><td><code>/categorias</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>?tipo=entrada|saida</code></td><td>200, 400, 401</td></tr>
           <tr><td>POST</td><td><code>/categorias</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{nome,tipo,classificacao?}</code></td><td>201, 400, 409, 401</td></tr>
           <tr><td>PUT</td><td><code>/categorias/:id</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>{nome?,tipo?,classificacao?}</code></td><td>200, 400, 404, 409, 401</td></tr>
@@ -297,14 +297,15 @@ curl http://localhost:3000/health
           <tr><td>DELETE</td><td><code>/lancamentos/:id</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>?todasParcelas=true</code></td><td>204, 400, 404, 401</td></tr>
           <tr><td>GET</td><td><code>/lancamentos/importar/modelo</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>?formato=csv</code> (padrão <code>.xlsx</code>)</td><td>200, 401, 500</td></tr>
           <tr><td>POST</td><td><code>/lancamentos/importar</code></td><td><span class="badge badge-sim">Sim</span></td><td>CSV (<code>text/csv</code>) ou <code>.xlsx</code></td><td>201, 400, 401, 500</td></tr>
-          <tr><td>GET</td><td><code>/lancamentos/exportar</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>?inicio&fim&tipo</code> (opcionais)</td><td>200, 400, 401, 500</td></tr>
+          <tr><td>GET</td><td><code>/lancamentos/exportar</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>?inicio&fim&tipo&categoriaId&fonteDestinoId</code> (opcionais)</td><td>200, 400, 401, 500</td></tr>
           <tr><td>GET</td><td><code>/relatorios/categorias</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>inicio,fim</code> (obrigatórios)</td><td>200, 400, 401</td></tr>
           <tr><td>GET</td><td><code>/relatorios/fontes-destinos</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>inicio,fim</code> (obrigatórios)</td><td>200, 400, 401</td></tr>
           <tr><td>GET</td><td><code>/relatorios/faturas</code></td><td><span class="badge badge-sim">Sim</span></td><td><code>?meses=3</code> (1–12), <code>?cartaoId</code></td><td>200, 400, 401</td></tr>
-          <tr><td>GET</td><td><code>/saude-financeira</code></td><td><span class="badge badge-sim">Sim</span></td><td>—</td><td>200, 401</td></tr>
+          <tr><td>GET</td><td><code>/saude-financeira</code></td><td><span class="badge badge-sim">Sim</span></td><td>—</td><td>200, 401, 500</td></tr>
         </tbody>
       </table>
       <p><em>Todas as rotas de dados exigem token JWT. A rota <code>/health</code> é pública (infraestrutura).</em></p>
+      <p><em>Falhas inesperadas em rotas protegidas retornam 500; corpos acima dos limites configurados retornam 413.</em></p>
     </section>
 
     <section id="exemplos">
