@@ -211,7 +211,8 @@ trabalho-backend/
 │   ├── categoriaService.js # Regras de negócio do CRUD de categorias
 │   ├── fonteDestinoService.js # Regras de negócio do CRUD de fontes/destinos
 │   ├── lancamentoService.js # Regras de categoria, conta e parcelamento
-│   └── importacaoLancamentoService.js # Prepara a importação atômica por conta
+│   ├── importacaoLancamentoService.js # Prepara a importação atômica por conta
+│   └── saudeFinanceiraService.js # Orquestra indicadores, projeção e dicas
 ├── models/
 │   ├── Usuario.js        # Cadastro transacional + buscas
 │   ├── Privacy.js        # Exportação e exclusão transacional dos dados da conta
